@@ -802,7 +802,9 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
 
 /* ============================= MOVING BACKGROUND GRADIENT ============================= */
 #bg-fx{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+#bg-fx canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 #bg-fx .bg-blob{ position:absolute; left:0; top:0; border-radius:50%; will-change:transform; }
+.bg-sub{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase; margin:10px 0 6px; }
 .bg-theme-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px; }
 .bg-theme{ background:none; border:none; padding:0; text-align:left; color:var(--text-muted); font-family:var(--font-body); }
 .bg-theme-prev{ height:62px; border-radius:10px; border:1px solid var(--border-strong); position:relative; overflow:hidden; }
@@ -1161,8 +1163,12 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
       <div class="settings-section">
         <div class="settings-section-title">Background — Theme <span style="font-weight:400; text-transform:none; letter-spacing:0;">(also sets the accent color)</span></div>
         <div class="bg-theme-grid" id="bg-theme-grid"></div>
-        <div class="settings-section-title" style="margin-top:20px;">Gradient Layout</div>
+        <div class="settings-section-title" style="margin-top:20px;">Gradient Style</div>
+        <div class="bg-sub">Soft glow</div>
         <div class="swatch-row" id="bg-layout-row"></div>
+        <div class="bg-sub">Flowing</div>
+        <div class="swatch-row" id="bg-flow-row"></div>
+        <div class="bg-slider-row"><label for="bg-opacity">Opacity</label><input type="range" id="bg-opacity" min="0" max="100" step="1"><output id="bg-opacity-out"></output></div>
         <div class="bg-slider-row"><label for="bg-speed">Speed</label><input type="range" id="bg-speed" min="0" max="100" step="1"><output id="bg-speed-out"></output></div>
         <div class="bg-slider-row"><label for="bg-shift">Page shift</label><input type="range" id="bg-shift" min="0" max="100" step="1"><output id="bg-shift-out"></output></div>
         <div class="settings-note">Speed 0 holds the gradient still. Page shift makes it slide the opposite way when you switch pages (→ moves it left, ← moves it right).</div>
@@ -1586,7 +1592,7 @@ const settings = {
   accentGlow: '#d81f2e',
   flash: '#b3121f',
   lightStyle: 'flash',
-  bg: { theme: 'crimson', layout: 'aurora', speed: 35, shift: 60 },   // moving background: preset, layout, drift speed (0 = still), page-shift strength
+  bg: { theme: 'crimson', layout: 'aurora', speed: 35, shift: 60, opacity: 100 },   // moving background: preset, layout, drift speed (0 = still), page-shift strength
   spOctave: 0,               // Sound Pads octave shift, -2 .. +2 (each step doubles / halves the pitch)
   sbKeys: {
     arming: 'always',        // 'always' | 'toggle' (tap trigger key to arm / lock) | 'hold' (only while trigger key is held)
@@ -4160,7 +4166,11 @@ const BG_LAYOUTS = {
   sweep:   { name:'Sweep',   blobs:[
     { x:.10,y:.20,s:1.7, a:.45,col:0, al:.55, ax:.50,ay:.05,wx:.50,wy:.90,ph:0,   sb:.04, d:1.0 },
     { x:.90,y:.62,s:1.7, a:.45,col:1, al:.32, ax:.50,ay:.06,wx:.45,wy:.80,ph:3.1, sb:.04, d:.7 },
-    { x:.50,y:.98,s:1.5, a:.40,col:2, al:.40, ax:.40,ay:.05,wx:.40,wy:.70,ph:1.6, sb:.04, d:1.4 } ] }
+    { x:.50,y:.98,s:1.5, a:.40,col:2, al:.40, ax:.40,ay:.05,wx:.40,wy:.70,ph:1.6, sb:.04, d:1.4 } ] },
+  // flowing styles are drawn by a small WebGL shader (warped, silky fields) instead of blobs
+  silk:    { name:'Silk',    gl:1, blobs:[] },   // dark satin with bright ribbons
+  liquid:  { name:'Liquid',  gl:2, blobs:[] },   // pearly, iridescent folds
+  lava:    { name:'Lava',    gl:3, blobs:[] }    // soft contour bands
 };
 let bgEl = null, bgBlobs = [], bgPhase = 0, bgLast = 0, bgRaf = 0;
 let bgPage = 0, bgPos = 0, bgVel = 0, bgTarget = 0, bgInited = false;
@@ -4168,24 +4178,97 @@ const bgReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion
 function bgTheme(){ return BG_THEMES.filter(function(t){ return t.id === settings.bg.theme; })[0] || BG_THEMES[0]; }
 function bgRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 function bgSpeedFactor(){ return bgReduce ? 0 : settings.bg.speed / 30; }
+
+const BG_VERT = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+const BG_FRAG = [
+'#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+'varying vec2 v;uniform vec2 uRes;uniform float uT,uShift,uMode;uniform vec3 uC0,uC1,uC2,uHi,uBase;',
+// domain warp: each pass bends the coordinates again, which is what creates the folds
+'vec2 warp(vec2 p,float t){for(int i=0;i<5;i++){float f=float(i);',
+'p+=vec2(sin(p.y*(1.6+.3*f)+t*.7+f*1.9),cos(p.x*(1.4+.35*f)-t*.55+f*2.7))*(.9/(1.+.45*f));}return p;}',
+'void main(){',
+'float asp=uRes.x/uRes.y;',
+'vec2 p=vec2((v.x-.5)*asp*1.6,(v.y-.5)*1.6)+vec2(uShift*5.,0.);',
+'float t=uT;vec3 col=uBase;',
+'if(uMode<1.5){',                                               // SILK — satin cloth: thin bright ribbons, dark pockets
+'  vec2 q=warp(p*1.25,t);float f=q.x*.85+q.y*.55;',
+'  float fold=smoothstep(-.2,.9,sin(q.y*1.3-q.x*.5+t*.2));',
+'  float r1=pow(.5+.5*sin(f*3.),9.);float r2=pow(.5+.5*sin(f*1.7+1.7),5.);float r3=pow(.5+.5*sin(f*5.3+3.1),24.);',
+'  col=uBase+uC2*.35*fold+uC0*r2*.45*fold+uC1*r1*.8*fold+uHi*r3*.7;',
+'}else if(uMode<2.5){',                                         // LIQUID — pearly, multi-tone folds with glossy creases
+'  vec2 q=warp(p,t*.8);',
+'  float f=.5+.5*sin(q.x*1.5+q.y);float g=.5+.5*sin(q.y*1.7-q.x*.9+1.9);float h=.5+.5*sin(q.x*.8+q.y*2.1+4.);',
+'  vec3 m=mix(uC0,uC1,f);m=mix(m,uC2,g*.7);m=mix(m,uHi,h*h*.35);',
+'  float cr=1.-abs(sin(q.x*2.1+q.y*1.5));float gl=pow(cr,5.)*.28+pow(cr,16.)*.35;',
+'  col=uBase+m*.62+uHi*gl;',
+'}else{',                                                        // LAVA — warped field read through soft repeating bands
+'  vec2 q=warp(p*.7,t*.6);float n=.5+.5*sin(q.x*1.3+sin(q.y*1.1+q.x*.3));',
+'  float bd=.5+.5*sin(n*11.+q.y*.5);float ridge=pow(bd,4.);',
+'  col=uBase+uC2*.55*(.35+.65*n)+uC1*.85*ridge+uC0*.22*smoothstep(.5,1.,n);',
+'}',
+'col*=.78+.22*(1.-length(v-.5));',
+'gl_FragColor=vec4(clamp(col,0.,1.),1.);}'
+].join('\n');
+let bgGL = null, bgGLFail = false, bgGlMode = 0;
+function bgHexV(hex){ const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
+function bgGLInit(){
+  if (bgGL || bgGLFail) return bgGL;
+  const cv = document.getElementById('bg-gl'); let gl = null;
+  try { gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch(e){}
+  if (!gl){ bgGLFail = true; return null; }
+  function sh(type, src){ const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
+  const vs = sh(gl.VERTEX_SHADER, BG_VERT), fs = sh(gl.FRAGMENT_SHADER, BG_FRAG);
+  const pr = gl.createProgram();
+  if (!vs || !fs){ bgGLFail = true; return null; }
+  gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)){ bgGLFail = true; return null; }
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const al = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+  const loc = {}; ['uRes','uT','uShift','uMode','uC0','uC1','uC2','uHi','uBase'].forEach(function(n){ loc[n] = gl.getUniformLocation(pr, n); });
+  bgGL = { gl: gl, cv: cv, loc: loc };
+  return bgGL;
+}
+function bgGLColors(th){
+  const g = bgGL; if (!g) return;
+  g.gl.uniform3fv(g.loc.uC0, bgHexV(th.c[0])); g.gl.uniform3fv(g.loc.uC1, bgHexV(th.c[1])); g.gl.uniform3fv(g.loc.uC2, bgHexV(th.c[2]));
+  g.gl.uniform3fv(g.loc.uHi, bgHexV(th.acc[2])); g.gl.uniform3fv(g.loc.uBase, bgHexV(th.base[1]));
+}
+function bgDrawGL(){
+  const g = bgGL; if (!g) return;
+  const sc = 0.5, w = Math.max(320, Math.round(window.innerWidth * sc)), h = Math.max(180, Math.round(window.innerHeight * sc));
+  if (g.cv.width !== w || g.cv.height !== h){ g.cv.width = w; g.cv.height = h; }
+  g.gl.viewport(0, 0, w, h);
+  g.gl.uniform2f(g.loc.uRes, w, h); g.gl.uniform1f(g.loc.uT, bgPhase * 0.5);
+  g.gl.uniform1f(g.loc.uShift, bgPos / window.innerWidth); g.gl.uniform1f(g.loc.uMode, bgGlMode);
+  g.gl.drawArrays(g.gl.TRIANGLE_STRIP, 0, 4);
+}
 function bgBuild(){
   if (!bgEl){
     bgEl = document.createElement('div'); bgEl.id = 'bg-fx';
+    bgEl.innerHTML = '<canvas id="bg-gl"></canvas><div id="bg-blobs"></div>';
     document.body.insertBefore(bgEl, document.body.firstChild);
   }
-  bgEl.innerHTML = ''; bgBlobs = [];
-  const th = bgTheme(), lay = BG_LAYOUTS[settings.bg.layout] || BG_LAYOUTS.aurora;
+  const cvEl = document.getElementById('bg-gl'), holder = document.getElementById('bg-blobs');
+  holder.innerHTML = ''; bgBlobs = [];
+  const th = bgTheme(); let lay = BG_LAYOUTS[settings.bg.layout] || BG_LAYOUTS.aurora;
+  bgGlMode = 0;
+  if (lay.gl){ if (bgGLInit()){ bgGlMode = lay.gl; bgGLColors(th); } else lay = BG_LAYOUTS.aurora; }   // no WebGL: fall back to the soft glow
+  cvEl.style.display = bgGlMode ? 'block' : 'none';
+  bgEl.style.opacity = (settings.bg.opacity / 100).toFixed(2);
   const root = document.documentElement.style;
   root.setProperty('--bg-0', th.base[0]); root.setProperty('--bg-1', th.base[1]); root.setProperty('--bg-2', th.base[2]);
   lay.blobs.forEach(function(b){
     const d = document.createElement('div'); d.className = 'bg-blob';
     d.style.background = 'radial-gradient(closest-side, ' + bgRgba(th.c[b.col], b.al) + ' 0%, ' + bgRgba(th.c[b.col], b.al * 0.45) + ' 45%, ' + bgRgba(th.c[b.col], 0) + ' 100%)';
-    bgEl.appendChild(d); bgBlobs.push({ el: d, b: b });
+    holder.appendChild(d); bgBlobs.push({ el: d, b: b });
   });
   bgRender();
 }
 function bgRender(){
   if (!bgEl) return;
+  if (bgGlMode){ bgDrawGL(); return; }
   const W = window.innerWidth, H = window.innerHeight, M = Math.max(W, H);
   bgBlobs.forEach(function(o){
     const b = o.b, T = bgPhase;
@@ -4225,6 +4308,8 @@ function bgApply(){
   settings.bg.speed = clamp(Math.round(Number(settings.bg.speed)), 0, 100);
   settings.bg.shift = clamp(Math.round(Number(settings.bg.shift)), 0, 100);
   if (!BG_LAYOUTS[settings.bg.layout]) settings.bg.layout = 'aurora';
+  if (typeof settings.bg.opacity !== 'number') settings.bg.opacity = 100;
+  settings.bg.opacity = clamp(Math.round(settings.bg.opacity), 0, 100);
   bgTarget = bgReduce ? 0 : bgShiftTarget();
   bgBuild(); bgKick();
 }
@@ -4255,18 +4340,23 @@ function renderBgSettings(){
       }
     }, [prev, el('div', { class: 'bg-theme-name' }, [el('span', { text: t.name }), el('span', { class: 'bg-theme-radio' })])]));
   });
-  const row = document.getElementById('bg-layout-row'); row.innerHTML = '';
+  const rowGlow = document.getElementById('bg-layout-row'), rowFlow = document.getElementById('bg-flow-row');
+  rowGlow.innerHTML = ''; rowFlow.innerHTML = '';
   Object.keys(BG_LAYOUTS).forEach(function(id){
-    row.appendChild(el('button', {
+    (BG_LAYOUTS[id].gl ? rowFlow : rowGlow).appendChild(el('button', {
       class: 'light-style-btn' + (settings.bg.layout === id ? ' active' : ''), text: BG_LAYOUTS[id].name,
       onClick: function(){ settings.bg.layout = id; bgApply(); saveSettings(); renderBgSettings(); }
     }));
   });
+  const op = document.getElementById('bg-opacity'), opo = document.getElementById('bg-opacity-out');
   const sp = document.getElementById('bg-speed'), spo = document.getElementById('bg-speed-out');
   const sh = document.getElementById('bg-shift'), sho = document.getElementById('bg-shift-out');
-  sp.value = settings.bg.speed; sh.value = settings.bg.shift;
+  op.value = settings.bg.opacity; sp.value = settings.bg.speed; sh.value = settings.bg.shift;
+  opo.textContent = settings.bg.opacity + '%';
   spo.textContent = settings.bg.speed === 0 ? 'Off' : settings.bg.speed + '%';
   sho.textContent = settings.bg.shift === 0 ? 'Off' : settings.bg.shift + '%';
+  op.oninput = function(){ settings.bg.opacity = +op.value; opo.textContent = settings.bg.opacity + '%'; if (bgEl) bgEl.style.opacity = (settings.bg.opacity / 100).toFixed(2); };
+  op.onchange = function(){ saveSettings(); };
   sp.oninput = function(){ settings.bg.speed = +sp.value; spo.textContent = settings.bg.speed === 0 ? 'Off' : settings.bg.speed + '%'; bgKick(); };
   sp.onchange = function(){ saveSettings(); };
   sh.oninput = function(){ settings.bg.shift = +sh.value; sho.textContent = settings.bg.shift === 0 ? 'Off' : settings.bg.shift + '%'; bgTarget = bgReduce ? 0 : bgShiftTarget(); bgKick(); };
