@@ -1607,7 +1607,9 @@ function idbListKeys(prefix){
   });
 }
 
-const MAX_STORABLE_AUDIO_BYTES = 3500000; // ~3.5MB raw file -> stays under the 5MB/key limit once base64-encoded (Claude storage backend only; IndexedDB has no such cap, but the limit is kept uniform across both backends)
+const MAX_STORABLE_AUDIO_BYTES = usingClaudeStorage ? 3500000 : Infinity;   // browser storage has no per-file cap here; only the Claude-hosted backend needs one
+// ask the browser to keep this site's saved songs even when the disk gets full
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
 
 /* Every logged-in username gets its own private key namespace, so two
    different people using the same site never see each other's sounds,
