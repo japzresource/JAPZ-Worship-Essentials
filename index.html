@@ -891,6 +891,109 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
 .pl-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .sp2-key.pl-flash{ animation:plflash 0.5s ease; }
 @keyframes plflash{ 0%{ box-shadow:0 0 0 3px var(--green); } 100%{ box-shadow:0 0 0 0 transparent; } }
+
+/* ============================= v2 additions ============================= */
+/* theme colours glide instead of snapping (supported browsers; others just switch) */
+@property --accent{ syntax:'<color>'; inherits:true; initial-value:#b3121f; }
+@property --accent-deep{ syntax:'<color>'; inherits:true; initial-value:#4a0810; }
+@property --accent-glow{ syntax:'<color>'; inherits:true; initial-value:#d81f2e; }
+@property --bg-0{ syntax:'<color>'; inherits:true; initial-value:#08080a; }
+@property --bg-1{ syntax:'<color>'; inherits:true; initial-value:#0d0709; }
+@property --bg-2{ syntax:'<color>'; inherits:true; initial-value:#150609; }
+:root{ transition:--accent .9s ease, --accent-deep .9s ease, --accent-glow .9s ease, --bg-0 .9s ease, --bg-1 .9s ease, --bg-2 .9s ease; }
+
+/* ---- Sound Pads: bigger pads, centred in their own space ---- */
+#section-soundpads{ --pad-cell:clamp(104px, calc((100vh - 470px) / 4), 200px); }
+#section-soundpads[data-pad-size="compact"]{ --pad-cell:clamp(88px, calc((100vh - 470px) / 4.8), 140px); }
+#section-soundpads[data-pad-size="large"]{ --pad-cell:clamp(116px, calc((100vh - 400px) / 4), 250px); }
+#section-soundpads .section-panel{ display:flex; flex-direction:column; min-height:calc(100vh - 215px); }
+#section-soundpads .piano-wrap{ max-width:none; width:100%; margin:auto; display:flex; flex-direction:column; align-items:center; }
+#section-soundpads .mode-toggle{ margin-bottom:20px; }
+#section-soundpads .key-grid{
+  grid-template-columns:repeat(3, min(var(--pad-cell), calc((100vw - 96px) / 3))); justify-content:center; gap:14px; max-width:none; margin:0 auto;
+}
+#section-soundpads .key-cell{ border-radius:16px; }
+#section-soundpads .key-cell-label,
+#section-soundpads .key-cell{ font-size:clamp(20px, calc(var(--pad-cell) * .17), 34px); }
+#section-soundpads .key-cell-label{ font-size:clamp(20px, calc(var(--pad-cell) * .17), 34px); }
+#section-soundpads .key-cell-sub{ font-size:clamp(9px, calc(var(--pad-cell) * .06), 12px); }
+#section-soundpads .sp-octave{ margin-top:20px; }
+.sp-seq-pill{ margin:10px auto 0; padding:4px 12px; border-radius:999px; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.12em; color:#fff; background:var(--grad-accent); box-shadow:0 4px 14px rgba(179,18,31,.35); }
+.sp-filter-panel{ max-width:760px; width:100%; }
+
+/* ---- Filter: octave cards ---- */
+.oct-card{ background:var(--card); border:1px solid var(--border-strong); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+.oct-card.disabled .sp-seq-slots, .oct-card.disabled .oct-row.wrap{ opacity:.45; }
+.oct-card-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.oct-card-title{ font-family:var(--font-display); font-weight:700; font-size:15px; letter-spacing:.05em; text-transform:uppercase; color:var(--text); }
+.oct-card-sub{ font-size:11.5px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
+.oct-row{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.oct-row.wrap{ flex-wrap:wrap; }
+.oct-master{ min-width:58px; padding:7px 14px; border-radius:999px; border:1px solid var(--border-strong); background:var(--panel); color:var(--text-dim); font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:.1em; }
+.oct-master.on{ background:var(--grad-accent); color:#fff; border-color:transparent; }
+.oct-tog{ display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:8px; background:var(--panel); border:1px solid var(--border-strong); color:var(--text-muted); font-family:var(--font-mono); font-size:11px; }
+.oct-tog-dot{ width:10px; height:10px; border-radius:50%; border:1.5px solid var(--text-dim); }
+.oct-tog.on{ color:var(--text); border-color:var(--accent); }
+.oct-tog.on .oct-tog-dot{ background:var(--accent-glow); border-color:var(--accent-glow); box-shadow:0 0 8px var(--accent-glow); }
+.oct-inline{ display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); }
+.oct-inline input, .oct-select{ padding:6px 8px; border-radius:6px; background:var(--panel); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font-mono); font-size:11.5px; }
+.oct-inline input{ width:62px; }
+.sp-seq-slots{ display:flex; flex-direction:column; gap:7px; margin:10px 0 12px; }
+.sp-seq-row{ position:relative; display:grid; grid-template-columns:34px minmax(130px,1fr) auto; gap:10px; align-items:center; padding:8px 10px; border-radius:10px; background:var(--panel); border:1px solid var(--border); overflow:hidden; }
+.sp-seq-row.off{ opacity:.5; }
+.sp-seq-row.active{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 0 16px rgba(179,18,31,.25); }
+.sp-seq-bar{ position:absolute; left:0; right:0; bottom:0; height:3px; background:transparent; }
+.sp-seq-bar i{ display:block; height:100%; width:0; background:var(--accent-glow); transition:width .25s linear; }
+.oct-slot-on{ width:30px; height:30px; border-radius:50%; border:1.5px solid var(--border-strong); background:transparent; color:var(--text-dim); font-family:var(--font-display); font-weight:700; font-size:14px; }
+.oct-slot-on.on{ background:var(--grad-accent); color:#fff; border-color:transparent; }
+.oct-quick-label{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim); }
+.oct-status{ font-family:var(--font-mono); font-size:11px; color:var(--accent-glow); padding:8px 10px; background:var(--panel); border-radius:8px; border:1px dashed var(--border-strong); }
+@media (max-width:560px){ .sp-seq-row{ grid-template-columns:34px 1fr; } .sp-seq-row .oct-inline{ grid-column:2; } }
+
+/* ---- shared small controls (segmented buttons, chips) ---- */
+.bg-seg{ display:inline-flex; background:var(--panel); border:1px solid var(--border-strong); border-radius:999px; padding:3px; gap:3px; }
+.bg-seg-btn{ padding:6px 14px; border-radius:999px; border:none; background:transparent; color:var(--text-dim); font-family:var(--font-mono); font-size:11px; }
+.bg-seg-btn.on{ background:var(--grad-accent); color:#fff; }
+.bg-chip{ padding:7px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--border-strong); color:var(--text-muted); font-family:var(--font-mono); font-size:11px; }
+.bg-chip:hover{ color:#fff; border-color:var(--accent); }
+.bg-chip.on{ background:var(--grad-accent); color:#fff; border-color:transparent; }
+.bg-chip.ghost{ background:transparent; }
+
+/* ---- Settings: organised background section ---- */
+.bgset-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.bgset-head .settings-section-title{ margin:0; }
+.bg-looks{ display:flex; gap:8px; flex-wrap:wrap; }
+.bg-sub small{ text-transform:none; letter-spacing:0; font-size:10.5px; color:var(--text-dim); margin-left:6px; }
+.bg-cat-tabs{ display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.bg-cat{ padding:6px 12px; border-radius:8px; background:transparent; border:1px solid var(--border); color:var(--text-dim); font-family:var(--font-mono); font-size:11px; }
+.bg-cat.on{ color:var(--text); border-color:var(--accent); background:var(--panel); }
+.bg-style-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+.bg-style{ background:none; border:none; padding:0; text-align:left; color:var(--text-muted); }
+.bg-style-thumb{ height:64px; border-radius:10px; border:1.5px solid var(--border-strong); background-size:cover; background-position:center; transition:border-color .2s, transform .15s, box-shadow .2s; }
+.bg-style:hover .bg-style-thumb{ transform:translateY(-1px); border-color:rgba(255,255,255,.35); }
+.bg-style.on .bg-style-thumb{ border-color:var(--text); box-shadow:0 0 0 1px var(--text), 0 0 18px rgba(255,255,255,.12); }
+.bg-style-name{ display:flex; justify-content:space-between; align-items:center; font-size:11.5px; padding:6px 2px 0; }
+.bg-style-name em{ font-style:normal; font-family:var(--font-mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); }
+.bg-style.on .bg-style-name{ color:var(--text); }
+#bg-sliders{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.bg-ctl-card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px 14px; }
+.bg-ctl-title{ font-family:var(--font-display); font-weight:700; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--text); margin-bottom:2px; }
+.bg-ctl-card .bg-slider-row{ margin-top:10px; gap:10px; }
+.bg-ctl-card .bg-slider-row label{ flex:0 0 86px; font-size:10.5px; }
+.bg-ctl-card .bg-slider-row output{ flex:0 0 52px; }
+.bg-rst{ flex:0 0 22px; width:22px; height:22px; border-radius:50%; border:1px solid var(--border-strong); background:transparent; color:var(--text-muted); font-size:12px; line-height:1; padding:0; }
+.bg-rst.dim{ opacity:.25; }
+.bg-perf{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:12px; display:flex; flex-direction:column; gap:10px; }
+.bg-perf-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.bg-perf-label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); }
+.modal-panel{ width:min(780px,100%); }
+
+/* ---- About: scale cards ---- */
+.about-scale{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.about-scale div{ background:var(--panel); border:1px solid var(--border-strong); border-radius:10px; padding:10px 12px; }
+.about-scale b{ display:block; font-family:var(--font-display); font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--accent-glow); }
+.about-scale span{ font-size:12px; color:var(--text-dim); line-height:1.5; }
+canvas#bg-ov{ opacity:0; pointer-events:none; }
 </style>
 </head>
 <body data-light-style="flash">
@@ -996,8 +1099,10 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
               <span>%</span>
             </div>
             <div class="settings-note" style="margin-top:6px;">Briefly lowers Loops while a key transition is happening, so the change reads clearly instead of getting buried under the backing track — then eases them back to normal.</div>
+            <div id="sp-octave-fx"></div>
           </div>
           <div class="sp-octave" id="sp-octave-row"></div>
+          <div class="sp-seq-pill" id="sp-seq-pill" style="display:none;"></div>
         </div>
       </div>
     </section>
@@ -1161,17 +1266,15 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
         <button class="settings-danger-btn" id="settings-stop-all-btn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="1.5"></rect></svg> Stop All Sounds</button>
       </div>
       <div class="settings-section">
-        <div class="settings-section-title">Background — Theme <span style="font-weight:400; text-transform:none; letter-spacing:0;">(also sets the accent color)</span></div>
+        <div class="bgset-head"><div class="settings-section-title">Background</div><div class="bg-looks" id="bg-looks"></div></div>
+        <div class="bg-sub">Theme <small>also sets the accent colour</small></div>
         <div class="bg-theme-grid" id="bg-theme-grid"></div>
-        <div class="settings-section-title" style="margin-top:20px;">Gradient Style</div>
-        <div class="bg-sub">Soft glow</div>
-        <div class="swatch-row" id="bg-layout-row"></div>
-        <div class="bg-sub">Flowing</div>
-        <div class="swatch-row" id="bg-flow-row"></div>
-        <div class="bg-slider-row"><label for="bg-opacity">Opacity</label><input type="range" id="bg-opacity" min="0" max="100" step="1"><output id="bg-opacity-out"></output></div>
-        <div class="bg-slider-row"><label for="bg-speed">Speed</label><input type="range" id="bg-speed" min="0" max="100" step="1"><output id="bg-speed-out"></output></div>
-        <div class="bg-slider-row"><label for="bg-shift">Page shift</label><input type="range" id="bg-shift" min="0" max="100" step="1"><output id="bg-shift-out"></output></div>
-        <div class="settings-note">Speed 0 holds the gradient still. Page shift makes it slide the opposite way when you switch pages (→ moves it left, ← moves it right).</div>
+        <div class="bg-sub" style="margin-top:20px;">Gradient style</div>
+        <div class="bg-cat-tabs" id="bg-cat-tabs"></div>
+        <div class="bg-style-grid" id="bg-style-grid"></div>
+        <div class="bg-sub" style="margin-top:20px;">Controls</div>
+        <div id="bg-sliders"></div>
+        <div class="bg-perf" id="bg-perf"></div>
       </div>
       <div class="settings-section">
         <div class="settings-section-title">Appearance — Accent Color</div>
@@ -1242,8 +1345,13 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
         <b style="color:var(--text);">What is Worship Essentials?</b><br>
         Worship Essentials is a live sound toolkit for worship teams and media crews. It puts ambient pads, one-tap sound effects, backing loops, full songs and a proper mixer into one screen, so a single person can run the atmosphere of a service from a laptop, tablet or phone. It runs entirely in your browser, and your sounds and settings are saved to your own workspace.
       </div>
+      <div class="about-scale">
+        <div><b>Solo</b><span>One person, one laptop or phone — run pads and backing tracks without a mixing desk.</span></div>
+        <div><b>Small team</b><span>Share one screen on a tablet: big touch pads, a simple mixer, everything one tap away.</span></div>
+        <div><b>Full media crew</b><span>Keyboard soundboard, timed playlists, per-channel EQ, sends and multiple outputs.</span></div>
+      </div>
       <div class="about-feats">
-        <div class="about-feat"><b>Sound Pads</b><span>Twelve chromatic keys of ambient pads with seamless looping, smooth key-to-key transitions and an octave shift.</span></div>
+        <div class="about-feat"><b>Sound Pads</b><span>Twelve chromatic keys of ambient pads with seamless looping, smooth key-to-key transitions, octave shift and a programmable octave sequencer.</span></div>
         <div class="about-feat"><b>Soundboard</b><span>Every keyboard key is a pad. Assign any audio file to a key and trigger it with your keyboard. Hit Playlist, tap keys to build a timed playlist, and choose how it fades out.</span></div>
         <div class="about-feat"><b>Loops</b><span>Backing tracks with queues, trimming, fades, tempo and pitch control.</span></div>
         <div class="about-feat"><b>Mix</b><span>Per-channel EQ, compression, delay, reverb, panning, faders and extra output sends.</span></div>
@@ -1592,8 +1700,14 @@ const settings = {
   accentGlow: '#d81f2e',
   flash: '#b3121f',
   lightStyle: 'flash',
-  bg: { theme: 'crimson', layout: 'aurora', speed: 35, shift: 60, opacity: 100 },   // moving background: preset, layout, drift speed (0 = still), page-shift strength
-  spOctave: 0,               // Sound Pads octave shift, -2 .. +2 (each step doubles / halves the pitch)
+  bg: { theme:'crimson', layout:'aurora', speed:35, flow:60, shift:60, opacity:100, scale:50, contrast:50, bright:50, hue:0, vig:50, grain:0, quality:'med', fps:60 },   // moving background: preset, layout, drift speed (0 = still), page-shift strength
+  spOctave: 0,               // Sound Pads octave shift, -3 .. +3 (each step doubles / halves the pitch)
+  spOctFx: { mode: 'crossfade', fade: 1.2 },   // what happens to a sounding key when the octave changes by hand
+  spOctSeq: {                // programmable octave sequence (up to 6 steps)
+    on: false, loop: true, xfade: true, fade: 2, restartOnKey: false,
+    steps: [ { on:true, oct:0, sec:30 }, { on:true, oct:1, sec:30 }, { on:false, oct:2, sec:30 }, { on:false, oct:-1, sec:30 }, { on:false, oct:0, sec:30 }, { on:false, oct:0, sec:30 } ]
+  },
+  spPadSize: 'auto',         // 'compact' | 'auto' | 'large'
   sbKeys: {
     arming: 'always',        // 'always' | 'toggle' (tap trigger key to arm / lock) | 'hold' (only while trigger key is held)
     trigger: 'Backquote'     // KeyboardEvent.code of the trigger key
@@ -2167,24 +2281,25 @@ function refreshAllUI(){
 let activeSPView = 'keys'; // 'keys' (pad grid) | 'filter' (transition settings)
 
 function renderSoundPadsUI(){
+  applySPPadSize();
   renderSPViewToggle();
   renderSPOctave();
   renderSoundPadGrid();
 }
 
 /* ---- Octave shift for Sound Pads ------------------------------------
-   Shifts every pad up / down in whole octaves (-2 .. +2). If a key is
-   sounding when the octave changes, it crossfades into the new octave
-   instead of jumping, using the same fade engine as a key change.      */
-function setSPOctave(n){
-  n = clamp(Math.round(n), -2, 2);
-  if (n === settings.spOctave) return;
+   Shifts every pad up / down in whole octaves (-3 .. +3). If a key is
+   sounding when the octave changes it either crossfades into the new
+   octave or switches instantly — chosen in Filter → Octave.            */
+const SP_OCT_MIN = -3, SP_OCT_MAX = 3;
+function spOctLabel(o){ return o === 0 ? '0' : (o > 0 ? '+' + o : '\u2212' + Math.abs(o)); }
+function applySPOctave(n, fadeSec){
   settings.spOctave = n;
   saveSettings();
   renderSPOctave();
   const pad = activeSoundPad;
   if (pad && pad.isPlaying && pad.buffer && ctx){
-    const f = 1.2, at = ctx.currentTime;
+    const f = Math.max(0.04, fadeSec || 0), at = ctx.currentTime;
     fadeOutAndStopSoundPad(pad, f, at);   // old octave fades out...
     clearPadTimers(pad);
     playSoundPadGeneration(pad, f, at);   // ...while the new octave fades in
@@ -2193,6 +2308,12 @@ function setSPOctave(n){
     updateSoundPadVisual(pad, f);
   }
 }
+function setSPOctave(n){
+  n = clamp(Math.round(n), SP_OCT_MIN, SP_OCT_MAX);
+  if (n === settings.spOctave) return;
+  const fx = settings.spOctFx;
+  applySPOctave(n, fx.mode === 'crossfade' ? fx.fade : 0);
+}
 function renderSPOctave(){
   const row = document.getElementById('sp-octave-row');
   if (!row) return;
@@ -2200,17 +2321,196 @@ function renderSPOctave(){
   row.innerHTML = '';
   const down = el('button', { class: 'sp-octave-step', text: '\u2212', title: 'Octave down', onClick: function(){ setSPOctave(settings.spOctave - 1); } });
   const up = el('button', { class: 'sp-octave-step', text: '+', title: 'Octave up', onClick: function(){ setSPOctave(settings.spOctave + 1); } });
-  if (o <= -2) down.disabled = true;
-  if (o >= 2) up.disabled = true;
+  if (o <= SP_OCT_MIN) down.disabled = true;
+  if (o >= SP_OCT_MAX) up.disabled = true;
   const val = el('button', {
     class: 'sp-octave-val' + (o !== 0 ? ' shifted' : ''),
-    text: o === 0 ? 'Octave 0' : (o > 0 ? '+' + o : '\u2212' + Math.abs(o)),
+    text: 'Octave ' + spOctLabel(o),
     title: 'Tap to reset to the original octave',
     onClick: function(){ setSPOctave(0); }
   });
   row.appendChild(el('span', { class: 'sp-octave-label', text: 'Octave' }));
   row.appendChild(el('div', { class: 'sp-octave-ctl' }, [down, val, up]));
   row.appendChild(el('span', { class: 'sp-octave-hint', text: o === 0 ? 'original' : ((o > 0 ? '\u00D7' : '\u00F7') + Math.pow(2, Math.abs(o)) + ' pitch') }));
+  if (typeof renderSPOctaveSection === 'function') renderSPOctaveSection(true);
+}
+
+/* ---- Octave sequencer ------------------------------------------------
+   Up to 6 programmed steps. While a Sound Pad key is sounding, the
+   sequencer plays octave 1 for N seconds, then moves to octave 2, and
+   so on — looping back to the start, or holding on the last step.
+   A step set to 0 seconds holds until you change it yourself.          */
+const SEQ_SLOTS = 6;
+const seqRun = { on:false, pos:0, t0:0, pad:null, finished:false };
+function seqCfg(){ return settings.spOctSeq; }
+function seqList(){ return seqCfg().steps.map(function(s, i){ return { s:s, i:i }; }).filter(function(o){ return o.s.on; }); }
+function seqEnter(pos, instant){
+  const list = seqList(), cfg = seqCfg();
+  if (!list.length){ seqStop(); return; }
+  pos = clamp(pos, 0, list.length - 1);
+  const o = list[pos];
+  seqRun.on = true; seqRun.pos = pos; seqRun.t0 = performance.now(); seqRun.finished = false;
+  const oct = clamp(Math.round(o.s.oct), SP_OCT_MIN, SP_OCT_MAX);
+  if (oct !== settings.spOctave){
+    if (instant){ settings.spOctave = oct; saveSettings(); renderSPOctave(); }
+    else applySPOctave(oct, cfg.xfade ? cfg.fade : 0);
+  }
+  seqUpdateUI();
+}
+function seqStart(){ seqEnter(0, true); }
+function seqStop(){ seqRun.on = false; seqRun.pad = null; seqRun.finished = false; seqUpdateUI(); }
+// called by startSoundPadNow() right before a key starts, so the first step's octave is already in place
+function seqOnPadStart(pad, outgoing){
+  const cfg = seqCfg();
+  if (!cfg.on) return;
+  if (!outgoing || cfg.restartOnKey || !seqRun.on){ seqStart(); }
+  seqRun.pad = pad;
+}
+function seqTick(){
+  const cfg = seqCfg();
+  const playing = activeSoundPad && activeSoundPad.isPlaying;
+  if (!cfg.on || !playing){ if (seqRun.on) seqStop(); else seqUpdateUI(); return; }
+  if (!seqRun.on){ seqStart(); seqRun.pad = activeSoundPad; return; }
+  seqRun.pad = activeSoundPad;
+  const list = seqList();
+  if (!list.length){ seqStop(); return; }
+  if (seqRun.pos >= list.length) seqRun.pos = list.length - 1;
+  const cur = list[seqRun.pos], dur = Number(cur.s.sec) || 0;
+  if (!seqRun.finished && dur > 0 && performance.now() - seqRun.t0 >= dur * 1000){
+    let next = seqRun.pos + 1;
+    if (next >= list.length){
+      if (cfg.loop) next = 0;
+      else { seqRun.finished = true; seqUpdateUI(); return; }
+    }
+    seqEnter(next, false);
+    return;
+  }
+  seqUpdateUI();
+}
+setInterval(seqTick, 250);
+
+function seqUpdateUI(){
+  const cfg = seqCfg(), list = seqList();
+  const cur = seqRun.on ? list[seqRun.pos] : null;
+  const dur = cur ? (Number(cur.s.sec) || 0) : 0;
+  const elapsed = seqRun.on ? (performance.now() - seqRun.t0) / 1000 : 0;
+  const left = dur > 0 ? Math.max(0, Math.ceil(dur - elapsed)) : 0;
+  let msg;
+  if (!cfg.on) msg = 'Sequencer is off';
+  else if (!list.length) msg = 'Turn on at least one step';
+  else if (!seqRun.on) msg = 'Ready — starts with the next key you play';
+  else if (seqRun.finished) msg = 'Step ' + (seqRun.pos + 1) + ' of ' + list.length + ' \u00B7 holding on the last octave';
+  else msg = 'Step ' + (seqRun.pos + 1) + ' of ' + list.length + ' \u00B7 Octave ' + spOctLabel(cur.s.oct) + (dur > 0 ? ' \u00B7 next in ' + left + 's' : ' \u00B7 holding');
+  const st = document.getElementById('sp-seq-status'); if (st) st.textContent = msg;
+  const pill = document.getElementById('sp-seq-pill');
+  if (pill){
+    const show = cfg.on && seqRun.on;
+    pill.style.display = show ? '' : 'none';
+    if (show) pill.textContent = 'SEQ ' + (seqRun.pos + 1) + '/' + list.length + (seqRun.finished ? ' \u00B7 hold' : (dur > 0 ? ' \u00B7 ' + left + 's' : ''));
+  }
+  for (let i = 0; i < SEQ_SLOTS; i++){
+    const row = document.getElementById('sp-seq-row-' + i); if (!row) continue;
+    const active = !!(cur && cur.i === i);
+    row.classList.toggle('active', active);
+    const bar = row.querySelector('.sp-seq-bar i');
+    if (bar) bar.style.width = active ? (dur > 0 ? Math.min(100, elapsed / dur * 100) : 100) + '%' : '0%';
+  }
+}
+
+const SEQ_QUICK = [
+  { name:'Rise',  oct:[0,1,2] },
+  { name:'Fall',  oct:[0,-1,-2] },
+  { name:'Wave',  oct:[0,1,0,-1] },
+  { name:'Climb', oct:[-1,0,1,2] }
+];
+function renderSPOctaveSection(soft){
+  const host = document.getElementById('sp-octave-fx');
+  if (!host) return;
+  if (soft && host.dataset.built === '1' && activeSPView !== 'filter') return;   // nothing visible to refresh
+  const fx = settings.spOctFx, cfg = settings.spOctSeq;
+  host.innerHTML = '';
+  function toggle(label, on, set, title){
+    return el('button', { class: 'oct-tog' + (on ? ' on' : ''), title: title || '', onClick: function(){ set(!on); saveSettings(); seqUpdateUI(); renderSPOctaveSection(); } }, [
+      el('span', { class: 'oct-tog-dot' }), el('span', { text: label })
+    ]);
+  }
+  function num(val, min, max, step, set){
+    const i = el('input', { type: 'number', min: String(min), max: String(max), step: String(step) });
+    i.value = val;
+    i.oninput = function(){ const v = Number(i.value); if (isFinite(v)) { set(clamp(v, min, max)); saveSettings(); } };
+    return i;
+  }
+
+  // ---- when you change octave by hand
+  const manual = el('div', { class: 'oct-card' }, [
+    el('div', { class: 'oct-card-head' }, [el('div', { class: 'oct-card-title', text: 'Changing octave' }), el('div', { class: 'oct-card-sub', text: 'What happens to a sounding key when you tap + or \u2212' })]),
+    el('div', { class: 'oct-row' }, [
+      el('div', { class: 'bg-seg' }, [
+        el('button', { class: 'bg-seg-btn' + (fx.mode === 'crossfade' ? ' on' : ''), text: 'Crossfade', onClick: function(){ fx.mode = 'crossfade'; saveSettings(); renderSPOctaveSection(); } }),
+        el('button', { class: 'bg-seg-btn' + (fx.mode === 'cut' ? ' on' : ''), text: 'Instant', onClick: function(){ fx.mode = 'cut'; saveSettings(); renderSPOctaveSection(); } })
+      ]),
+      fx.mode === 'crossfade' ? el('label', { class: 'oct-inline' }, [el('span', { text: 'Fade length' }), num(fx.fade, 0.2, 15, 0.2, function(v){ fx.fade = v; }), el('span', { text: 's' })]) : null
+    ]),
+    el('div', { class: 'settings-note', text: fx.mode === 'crossfade' ? 'The old octave fades out while the new one fades in, so the change glides.' : 'The new octave takes over immediately.' })
+  ]);
+
+  // ---- the sequencer
+  const head = el('div', { class: 'oct-card-head' }, [
+    el('div', {}, [el('div', { class: 'oct-card-title', text: 'Octave sequencer' }), el('div', { class: 'oct-card-sub', text: 'Program up to 6 octaves and how long each one plays before moving to the next' })]),
+    el('button', { class: 'oct-master' + (cfg.on ? ' on' : ''), text: cfg.on ? 'ON' : 'OFF', onClick: function(){ cfg.on = !cfg.on; if (!cfg.on) seqStop(); saveSettings(); seqUpdateUI(); renderSPOctaveSection(); } })
+  ]);
+  const opts = el('div', { class: 'oct-row wrap' }, [
+    toggle('Loop sequence', cfg.loop, function(v){ cfg.loop = v; }, 'When the last step finishes, go back to step 1. Off = hold on the last octave.'),
+    toggle('Crossfade steps', cfg.xfade, function(v){ cfg.xfade = v; }, 'Glide between octaves instead of switching instantly.'),
+    cfg.xfade ? el('label', { class: 'oct-inline' }, [el('span', { text: 'Fade' }), num(cfg.fade, 0.2, 15, 0.2, function(v){ cfg.fade = v; }), el('span', { text: 's' })]) : null,
+    toggle('Restart on new key', cfg.restartOnKey, function(v){ cfg.restartOnKey = v; }, 'Start again from step 1 each time you play a different key.')
+  ]);
+  const slots = el('div', { class: 'sp-seq-slots' });
+  cfg.steps.forEach(function(s, i){
+    const sel = el('select', { class: 'oct-select' });
+    for (let o = SP_OCT_MAX; o >= SP_OCT_MIN; o--){
+      const op = el('option', { text: 'Octave ' + spOctLabel(o) + (o === 0 ? ' (original)' : '') }); op.value = String(o); if (o === s.oct) op.selected = true; sel.appendChild(op);
+    }
+    sel.onchange = function(){ s.oct = +sel.value; saveSettings(); seqUpdateUI(); };
+    const secIn = num(s.sec, 0, 3600, 1, function(v){ s.sec = Math.round(v); });
+    slots.appendChild(el('div', { class: 'sp-seq-row' + (s.on ? '' : ' off'), id: 'sp-seq-row-' + i }, [
+      el('button', { class: 'oct-slot-on' + (s.on ? ' on' : ''), text: String(i + 1), title: s.on ? 'Step on — tap to skip it' : 'Step off — tap to use it', onClick: function(){ s.on = !s.on; saveSettings(); seqUpdateUI(); renderSPOctaveSection(); } }),
+      sel,
+      el('label', { class: 'oct-inline' }, [el('span', { text: 'for' }), secIn, el('span', { text: 's' })]),
+      el('div', { class: 'sp-seq-bar' }, [el('i')])
+    ]));
+  });
+  const quick = el('div', { class: 'oct-row wrap' }, [el('span', { class: 'oct-quick-label', text: 'Quick fill' })]);
+  SEQ_QUICK.forEach(function(q){
+    quick.appendChild(el('button', { class: 'bg-chip', text: q.name, title: q.oct.map(spOctLabel).join(' \u2192 '), onClick: function(){
+      cfg.steps.forEach(function(s, i){ if (i < q.oct.length){ s.on = true; s.oct = q.oct[i]; s.sec = s.sec > 0 ? s.sec : 30; } else s.on = false; });
+      saveSettings(); seqUpdateUI(); renderSPOctaveSection();
+    } }));
+  });
+  const seq = el('div', { class: 'oct-card' + (cfg.on ? '' : ' disabled') }, [
+    head, opts, slots, quick,
+    el('div', { class: 'oct-status', id: 'sp-seq-status' }),
+    el('div', { class: 'settings-note', text: 'Set a step to 0 s to stay in that octave until you change it yourself. The sequence begins when you play a key and stops when all keys are off.' })
+  ]);
+
+  // ---- pad size
+  const sizeRow = el('div', { class: 'oct-card' }, [
+    el('div', { class: 'oct-card-head' }, [el('div', { class: 'oct-card-title', text: 'Pad size' }), el('div', { class: 'oct-card-sub', text: 'Bigger pads for tablets and touch screens, smaller to fit more on screen' })]),
+    el('div', { class: 'bg-seg' }, [['compact','Compact'],['auto','Auto'],['large','Large']].map(function(o){
+      return el('button', { class: 'bg-seg-btn' + (settings.spPadSize === o[0] ? ' on' : ''), text: o[1], onClick: function(){ settings.spPadSize = o[0]; applySPPadSize(); saveSettings(); renderSPOctaveSection(); } });
+    }))
+  ]);
+
+  host.appendChild(el('div', { class: 'settings-section-title', style: 'margin-top:22px;', text: 'Octave' }));
+  host.appendChild(manual); host.appendChild(seq);
+  host.appendChild(el('div', { class: 'settings-section-title', style: 'margin-top:22px;', text: 'Layout' }));
+  host.appendChild(sizeRow);
+  host.dataset.built = '1';
+  seqUpdateUI();
+}
+function applySPPadSize(){
+  const sec = document.getElementById('section-soundpads');
+  if (sec) sec.setAttribute('data-pad-size', settings.spPadSize || 'auto');
 }
 function renderSoundPadGrid(){
   const wrap = document.getElementById('sp-piano');
@@ -2489,6 +2789,7 @@ function startSoundPad(pad){
 function startSoundPadNow(pad){
   if (pendingKeySwitchTimer){ clearTimeout(pendingKeySwitchTimer); pendingKeySwitchTimer = null; }
   const outgoing = (activeSoundPad && activeSoundPad !== pad && activeSoundPad.isPlaying) ? activeSoundPad : null;
+  seqOnPadStart(pad, outgoing);   // octave sequencer: put the first step's octave in place before the key sounds
   const tcfg = settings.spTransition;
   const fadeSeconds = Math.max(0.2, tcfg.duration || 5);
 
@@ -4136,7 +4437,13 @@ document.getElementById('multiview-btn').addEventListener('click', function(){
 ============================================================ */
 
 /* ============================================================
-   MOVING BACKGROUND — drifting gradient blobs + page-shift parallax
+   MOVING BACKGROUND — one WebGL shader draws every style.
+   - Themes cross-fade (colours are eased on the GPU side every frame)
+   - Switching style cross-fades between the old and new picture
+   - "Flow amount" bends the shapes, "Speed" is how fast time runs,
+     "Strength" is how much colour sits on the base — they are fully
+     independent, so you can calm the motion down to nothing and the
+     gradient stays on screen.
 ============================================================ */
 const BG_THEMES = [
   { id:'crimson',    name:'Crimson',     acc:['#b3121f','#4a0810','#d81f2e'], c:['#8a1020','#ff2743','#5a0a14'], base:['#08080a','#0d0709','#150609'] },
@@ -4148,180 +4455,478 @@ const BG_THEMES = [
   { id:'lambda',     name:'Lambda',      acc:['#ff9f0a','#7a4a05','#ffbd4d'], c:['#92400e','#f59e0b','#78350f'], base:['#0a0805','#100b06','#160d06'] },
   { id:'whitewolf',  name:'White Wolf',  acc:['#d4d4d8','#52525b','#fafafa'], c:['#3f3f46','#a1a1aa','#27272a'], base:['#060607','#0a0a0c','#101012'] }
 ];
-// Each blob: base position (fraction of the screen), size (x the longest side), aspect, colour index, strength,
-// drift radius + speed on each axis, a little size "breathing", and a parallax depth for page shifts.
-const BG_LAYOUTS = {
-  aurora:  { name:'Aurora',  blobs:[
-    { x:.15,y:.00,s:1.3, a:1,  col:0, al:.60, ax:.14,ay:.12,wx:.90,wy:.70,ph:0,   sb:.06, d:1.0 },
-    { x:.92,y:.12,s:1.0, a:1,  col:1, al:.30, ax:.12,ay:.18,wx:.60,wy:.80,ph:2.1, sb:.08, d:.6 },
-    { x:.55,y:1.05,s:1.2,a:1,  col:2, al:.42, ax:.20,ay:.10,wx:.50,wy:.90,ph:4.2, sb:.05, d:1.4 } ] },
-  corners: { name:'Corners', blobs:[
-    { x:0,  y:0,  s:1.6, a:1,  col:0, al:.62, ax:.05,ay:.05,wx:.80,wy:.80,ph:0,   sb:.14, d:1.0 },
-    { x:1,  y:1,  s:1.5, a:1,  col:1, al:.36, ax:.05,ay:.05,wx:.70,wy:.70,ph:2.4, sb:.16, d:.7 },
-    { x:.5, y:.5, s:.8,  a:1,  col:2, al:.20, ax:.25,ay:.20,wx:.50,wy:.60,ph:1.0, sb:.10, d:1.5 } ] },
-  orbit:   { name:'Orbit',   blobs:[
-    { x:.5,y:.45,s:1.0, a:1,  col:0, al:.55, ax:.28,ay:.26,wx:.70, wy:.70, ph:0,   sb:0, d:1.0 },
-    { x:.5,y:.45,s:.9,  a:1,  col:1, al:.34, ax:.28,ay:.26,wx:.70, wy:.70, ph:2.09,sb:0, d:.7 },
-    { x:.5,y:.45,s:1.1, a:1,  col:2, al:.42, ax:.28,ay:.26,wx:-.55,wy:-.55,ph:4.19,sb:0, d:1.4 } ] },
-  sweep:   { name:'Sweep',   blobs:[
-    { x:.10,y:.20,s:1.7, a:.45,col:0, al:.55, ax:.50,ay:.05,wx:.50,wy:.90,ph:0,   sb:.04, d:1.0 },
-    { x:.90,y:.62,s:1.7, a:.45,col:1, al:.32, ax:.50,ay:.06,wx:.45,wy:.80,ph:3.1, sb:.04, d:.7 },
-    { x:.50,y:.98,s:1.5, a:.40,col:2, al:.40, ax:.40,ay:.05,wx:.40,wy:.70,ph:1.6, sb:.04, d:1.4 } ] },
-  // flowing styles are drawn by a small WebGL shader (warped, silky fields) instead of blobs
-  silk:    { name:'Silk',    gl:1, blobs:[] },   // dark satin with bright ribbons
-  liquid:  { name:'Liquid',  gl:2, blobs:[] },   // pearly, iridescent folds
-  lava:    { name:'Lava',    gl:3, blobs:[] }    // soft contour bands
-};
-let bgEl = null, bgBlobs = [], bgPhase = 0, bgLast = 0, bgRaf = 0;
+// cat: 'glow' = soft blobs that drift, 'flow' = full-screen flowing fields. code = shader mode id.
+const BG_STYLES = [
+  { id:'aurora',   name:'Aurora',   cat:'glow', code:0,  t:0 },
+  { id:'corners',  name:'Corners',  cat:'glow', code:1,  t:0 },
+  { id:'orbit',    name:'Orbit',    cat:'glow', code:2,  t:0 },
+  { id:'sweep',    name:'Sweep',    cat:'glow', code:3,  t:0 },
+  { id:'halo',     name:'Halo',     cat:'glow', code:4,  t:0 },
+  { id:'horizon',  name:'Horizon',  cat:'glow', code:5,  t:0 },
+  { id:'silk',     name:'Silk',     cat:'flow', code:10, t:9 },
+  { id:'liquid',   name:'Liquid',   cat:'flow', code:11, t:9 },
+  { id:'lava',     name:'Lava',     cat:'flow', code:12, t:9 },
+  { id:'nebula',   name:'Nebula',   cat:'flow', code:13, t:9 },
+  { id:'ocean',    name:'Ocean',    cat:'flow', code:14, t:9 },
+  { id:'curtains', name:'Curtains', cat:'flow', code:15, t:9 },
+  { id:'marble',   name:'Marble',   cat:'flow', code:16, t:9 },
+  { id:'smoke',    name:'Smoke',    cat:'flow', code:17, t:9 },
+  { id:'prism',    name:'Prism',    cat:'flow', code:18, t:9 },
+  { id:'ripple',   name:'Ripple',   cat:'flow', code:19, t:9 },
+  { id:'tide',     name:'Tide',     cat:'flow', code:20, t:9 },
+  { id:'plasma',   name:'Plasma',   cat:'flow', code:21, t:9 },
+  { id:'embers',   name:'Embers',   cat:'flow', code:22, t:9 },
+  { id:'veil',     name:'Veil',     cat:'flow', code:23, t:9 },
+  { id:'mesh',     name:'Mesh',     cat:'flow', code:24, t:9 },
+  { id:'swirl',    name:'Swirl',    cat:'flow', code:25, t:9 }
+];
+const BG_DEFAULTS = { speed:35, flow:60, shift:60, opacity:100, scale:50, contrast:50, bright:50, hue:0, vig:50, grain:0, quality:'med', fps:60 };
+const BG_LOOKS = [
+  { id:'still',    name:'Still',    vals:{ flow:0 },               tip:'Frozen gradient — all colour, no movement' },
+  { id:'calm',     name:'Calm',     vals:{ speed:18, flow:28 },    tip:'Slow, gentle drift for quiet moments' },
+  { id:'balanced', name:'Balanced', vals:{ speed:35, flow:60 },    tip:'The default' },
+  { id:'lively',   name:'Lively',   vals:{ speed:70, flow:100 },   tip:'Faster, bolder movement for high-energy songs' }
+];
+const BG_SLIDERS = [
+  { grp:'Motion', items:[
+    { k:'speed',   label:'Speed',       min:0,    max:100, fmt:function(v){ return v === 0 ? 'Paused' : v + '%'; }, tip:'How fast time runs. 0 pauses the picture.' },
+    { k:'flow',    label:'Flow amount', min:0,    max:100, fmt:function(v){ return v === 0 ? 'None' : v + '%'; },  tip:'How much the shapes bend and swirl. Turn it down for a calmer look — the gradient stays on screen.' },
+    { k:'shift',   label:'Page shift',  min:0,    max:100, fmt:function(v){ return v === 0 ? 'Off' : v + '%'; },   tip:'How far the gradient slides when you change pages.' }
+  ]},
+  { grp:'Look', items:[
+    { k:'opacity', label:'Strength',    min:0,    max:100, fmt:function(v){ return v + '%'; }, tip:'How much colour sits on the dark base.' },
+    { k:'scale',   label:'Scale',       min:0,    max:100, fmt:function(v){ return (Math.pow(2, (v - 50) / 50)).toFixed(2) + '×'; }, tip:'Zoom the pattern in or out.' },
+    { k:'contrast',label:'Contrast',    min:0,    max:100, fmt:function(v){ return v === 50 ? 'Normal' : (v > 50 ? '+' : '') + (v - 50); }, tip:'Soft and hazy ↔ crisp and bold.' },
+    { k:'bright',  label:'Brightness',  min:0,    max:100, fmt:function(v){ return v === 50 ? 'Normal' : (v > 50 ? '+' : '') + (v - 50); }, tip:'Overall light level of the gradient.' },
+    { k:'hue',     label:'Hue shift',   min:-180, max:180, fmt:function(v){ return v + '°'; }, tip:'Rotate the theme colours around the colour wheel.' },
+    { k:'vig',     label:'Vignette',    min:0,    max:100, fmt:function(v){ return v + '%'; }, tip:'Darkens the edges of the screen.' },
+    { k:'grain',   label:'Grain',       min:0,    max:100, fmt:function(v){ return v === 0 ? 'Off' : v + '%'; }, tip:'Fine film grain. Also hides banding on some screens.' }
+  ]}
+];
+
+let bgEl = null, bgGL = null, bgGLFail = false;
+let bgPhase = 0, bgLast = 0, bgRaf = 0;
 let bgPage = 0, bgPos = 0, bgVel = 0, bgTarget = 0, bgInited = false;
+let bgMode = 0;
+let bgCur = null, bgTgt = null;
+let bgCat = 'all';
 const bgReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bgTheme(){ return BG_THEMES.filter(function(t){ return t.id === settings.bg.theme; })[0] || BG_THEMES[0]; }
+function bgStyleOf(id){ return BG_STYLES.filter(function(s){ return s.id === id; })[0] || BG_STYLES[0]; }
 function bgRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function bgHexV(hex){ const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
 function bgSpeedFactor(){ return bgReduce ? 0 : settings.bg.speed / 30; }
+function bgFlowFactor(){ return settings.bg.flow / 60; }
+function bgAnimating(){ return bgSpeedFactor() > 0 && bgFlowFactor() > 0; }
+function bgHue(c, deg){
+  if (!deg) return c.slice();
+  const a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), r = c[0], g = c[1], b = c[2];
+  function cl(x){ return Math.max(0, Math.min(1, x)); }
+  return [
+    cl(r * (.213 + cs * .787 - sn * .213) + g * (.715 - cs * .715 - sn * .715) + b * (.072 - cs * .072 + sn * .928)),
+    cl(r * (.213 - cs * .213 + sn * .143) + g * (.715 + cs * .285 + sn * .140) + b * (.072 - cs * .072 - sn * .283)),
+    cl(r * (.213 - cs * .213 - sn * .787) + g * (.715 - cs * .715 + sn * .715) + b * (.072 + cs * .928 + sn * .072))
+  ];
+}
+function bgTargetColors(th){
+  const h = settings.bg.hue || 0;
+  function f(hex){ return bgHue(bgHexV(hex), h); }
+  return { c0:f(th.c[0]), c1:f(th.c[1]), c2:f(th.c[2]), hi:f(th.acc[2]), b0:bgHexV(th.base[0]), b1:bgHexV(th.base[1]), b2:bgHexV(th.base[2]) };
+}
+function bgCloneCols(c){ const o = {}; Object.keys(c).forEach(function(k){ o[k] = c[k].slice(); }); return o; }
 
 const BG_VERT = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const BG_FRAG = [
 '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
-'varying vec2 v;uniform vec2 uRes;uniform float uT,uShift,uMode;uniform vec3 uC0,uC1,uC2,uHi,uBase;',
+'varying vec2 v;',
+'uniform vec2 uRes;',
+'uniform float uT,uShift,uFlow,uScale,uCon,uBright,uVig,uGrain,uStr;',
+'/*MODE*/',
+'uniform vec3 uC0,uC1,uC2,uHi,uB0,uB1,uB2;',
+'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
+'  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
+'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return s;}',
 // domain warp: each pass bends the coordinates again, which is what creates the folds
 'vec2 warp(vec2 p,float t){for(int i=0;i<5;i++){float f=float(i);',
-'p+=vec2(sin(p.y*(1.6+.3*f)+t*.7+f*1.9),cos(p.x*(1.4+.35*f)-t*.55+f*2.7))*(.9/(1.+.45*f));}return p;}',
-'void main(){',
-'float asp=uRes.x/uRes.y;',
-'vec2 p=vec2((v.x-.5)*asp*1.6,(v.y-.5)*1.6)+vec2(uShift*5.,0.);',
-'float t=uT;vec3 col=uBase;',
-'if(uMode<1.5){',                                               // SILK — satin cloth: thin bright ribbons, dark pockets
-'  vec2 q=warp(p*1.25,t);float f=q.x*.85+q.y*.55;',
-'  float fold=smoothstep(-.2,.9,sin(q.y*1.3-q.x*.5+t*.2));',
-'  float r1=pow(.5+.5*sin(f*3.),9.);float r2=pow(.5+.5*sin(f*1.7+1.7),5.);float r3=pow(.5+.5*sin(f*5.3+3.1),24.);',
-'  col=uBase+uC2*.35*fold+uC0*r2*.45*fold+uC1*r1*.8*fold+uHi*r3*.7;',
-'}else if(uMode<2.5){',                                         // LIQUID — pearly, multi-tone folds with glossy creases
-'  vec2 q=warp(p,t*.8);',
-'  float f=.5+.5*sin(q.x*1.5+q.y);float g=.5+.5*sin(q.y*1.7-q.x*.9+1.9);float h=.5+.5*sin(q.x*.8+q.y*2.1+4.);',
-'  vec3 m=mix(uC0,uC1,f);m=mix(m,uC2,g*.7);m=mix(m,uHi,h*h*.35);',
-'  float cr=1.-abs(sin(q.x*2.1+q.y*1.5));float gl=pow(cr,5.)*.28+pow(cr,16.)*.35;',
-'  col=uBase+m*.62+uHi*gl;',
-'}else{',                                                        // LAVA — warped field read through soft repeating bands
-'  vec2 q=warp(p*.7,t*.6);float n=.5+.5*sin(q.x*1.3+sin(q.y*1.1+q.x*.3));',
-'  float bd=.5+.5*sin(n*11.+q.y*.5);float ridge=pow(bd,4.);',
-'  col=uBase+uC2*.55*(.35+.65*n)+uC1*.85*ridge+uC0*.22*smoothstep(.5,1.,n);',
+'  p+=vec2(sin(p.y*(1.6+.3*f)+t*.7+f*1.9),cos(p.x*(1.4+.35*f)-t*.55+f*2.7))*(.9/(1.+.45*f))*uFlow;}return p;}',
+// one soft drifting glow (same falloff the old CSS blobs used)
+'vec3 blob(vec3 col,vec3 bc,vec2 px,float x,float y,float s,float a,float al,float ax,float ay,float wx,float wy,float ph,float sb,float d){',
+'  float M=max(uRes.x,uRes.y);',
+'  float cx=(x+ax*uFlow*sin(wx*uT+ph))*uRes.x+uShift*uRes.x*d;',
+'  float cy=(y+ay*uFlow*cos(wy*uT+ph))*uRes.y;',
+'  float sc=(1.+sb*uFlow*sin(.9*uT+ph))*uScale;',
+'  vec2 r=vec2(s*M*.5*sc,s*M*.5*a*sc);',
+'  float dd=length((px-vec2(cx,cy))/r);',
+'  float pr=dd<.45?mix(1.,.45,dd/.45):(dd<1.?mix(.45,0.,(dd-.45)/.55):0.);',
+'  return mix(col,bc,al*pr);}',
+'vec3 sty(float m,vec3 bs){',
+'  vec2 px=vec2(v.x*uRes.x,(1.-v.y)*uRes.y);',
+'  float asp=uRes.x/uRes.y;',
+'  vec3 col=bs;',
+'  if(m<9.){',
+'    if(m<.5){',                                                                   // AURORA
+'      col=blob(col,uC0,px,.15,.0,1.3,1.,.60,.14,.12,.90,.70,0.,.06,1.0);',
+'      col=blob(col,uC1,px,.92,.12,1.0,1.,.30,.12,.18,.60,.80,2.1,.08,.6);',
+'      col=blob(col,uC2,px,.55,1.05,1.2,1.,.42,.20,.10,.50,.90,4.2,.05,1.4);',
+'    }else if(m<1.5){',                                                            // CORNERS
+'      col=blob(col,uC0,px,0.,0.,1.6,1.,.62,.05,.05,.80,.80,0.,.14,1.0);',
+'      col=blob(col,uC1,px,1.,1.,1.5,1.,.36,.05,.05,.70,.70,2.4,.16,.7);',
+'      col=blob(col,uC2,px,.5,.5,.8,1.,.20,.25,.20,.50,.60,1.,.10,1.5);',
+'    }else if(m<2.5){',                                                            // ORBIT
+'      col=blob(col,uC0,px,.5,.45,1.0,1.,.55,.28,.26,.70,.70,0.,0.,1.0);',
+'      col=blob(col,uC1,px,.5,.45,.9,1.,.34,.28,.26,.70,.70,2.09,0.,.7);',
+'      col=blob(col,uC2,px,.5,.45,1.1,1.,.42,.28,.26,-.55,-.55,4.19,0.,1.4);',
+'    }else if(m<3.5){',                                                            // SWEEP
+'      col=blob(col,uC0,px,.10,.20,1.7,.45,.55,.50,.05,.50,.90,0.,.04,1.0);',
+'      col=blob(col,uC1,px,.90,.62,1.7,.45,.32,.50,.06,.45,.80,3.1,.04,.7);',
+'      col=blob(col,uC2,px,.50,.98,1.5,.40,.40,.40,.05,.40,.70,1.6,.04,1.4);',
+'    }else if(m<4.5){',                                                            // HALO — a big breathing glow in the middle
+'      col=blob(col,uC2,px,.5,.5,1.9,.8,.40,.04,.04,.40,.40,0.,.10,.4);',
+'      col=blob(col,uC0,px,.5,.48,1.1,.9,.60,.06,.05,.50,.60,1.2,.16,1.0);',
+'      col=blob(col,uC1,px,.5,.50,.55,1.,.34,.10,.08,.70,.80,2.6,.20,1.4);',
+'    }else{',                                                                      // HORIZON — warm light rising from the bottom edge
+'      col=blob(col,uC0,px,.30,1.02,1.9,.42,.62,.22,.04,.45,.70,0.,.06,1.0);',
+'      col=blob(col,uC1,px,.75,1.05,1.5,.40,.40,.20,.05,.55,.80,2.2,.08,.6);',
+'      col=blob(col,uC2,px,.50,.05,1.6,.40,.30,.30,.05,.40,.60,4.,.05,1.4);',
+'    }',
+'    return col;',
+'  }',
+'  vec2 p=vec2((v.x-.5)*asp*1.6,(v.y-.5)*1.6)/uScale+vec2(uShift*5.,0.);',
+'  float t=uT*.5;',
+'  float k=m-10.;',
+'  if(k<.5){',                                                                     // SILK — satin cloth: thin bright ribbons, dark pockets
+'    vec2 q=warp(p*1.25,t);float f=q.x*.85+q.y*.55;',
+'    float fold=smoothstep(-.2,.9,sin(q.y*1.3-q.x*.5+t*.2));',
+'    float r1=pow(.5+.5*sin(f*3.),9.);float r2=pow(.5+.5*sin(f*1.7+1.7),5.);float r3=pow(.5+.5*sin(f*5.3+3.1),24.);',
+'    col=bs+uC2*.35*fold+uC0*r2*.45*fold+uC1*r1*.8*fold+uHi*r3*.7;',
+'  }else if(k<1.5){',                                                             // LIQUID — pearly, multi-tone folds with glossy creases
+'    vec2 q=warp(p,t*.8);',
+'    float f=.5+.5*sin(q.x*1.5+q.y);float g=.5+.5*sin(q.y*1.7-q.x*.9+1.9);float h=.5+.5*sin(q.x*.8+q.y*2.1+4.);',
+'    vec3 mm=mix(uC0,uC1,f);mm=mix(mm,uC2,g*.7);mm=mix(mm,uHi,h*h*.35);',
+'    float cr=1.-abs(sin(q.x*2.1+q.y*1.5));float gl=pow(cr,5.)*.28+pow(cr,16.)*.35;',
+'    col=bs+mm*.62+uHi*gl;',
+'  }else if(k<2.5){',                                                             // LAVA — warped field read through soft repeating bands
+'    vec2 q=warp(p*.7,t*.6);float n=.5+.5*sin(q.x*1.3+sin(q.y*1.1+q.x*.3));',
+'    float bd=.5+.5*sin(n*11.+q.y*.5);float ridge=pow(bd,4.);',
+'    col=bs+uC2*.55*(.35+.65*n)+uC1*.85*ridge+uC0*.22*smoothstep(.5,1.,n);',
+'  }else if(k<3.5){',                                                             // NEBULA — layered gas clouds with bright cores
+'    vec2 q=p*.9;float n1=fbm(q+vec2(t*.15,-t*.1));',
+'    float n2=fbm(q*1.7+n1*2.*uFlow+vec2(-t*.12,t*.08));float n3=fbm(q*3.+n2*1.5*uFlow+t*.05);',
+'    col=bs+uC2*.55*n1+uC0*.8*smoothstep(.35,.85,n2)+uC1*.7*pow(n3,3.)*1.6+uHi*.4*pow(n2*n3,2.)*2.;',
+'  }else if(k<4.5){',                                                             // OCEAN — stacked rolling swells with glints on the crests
+'    vec3 acc=bs;',
+'    for(int i=0;i<4;i++){float f=float(i);',
+'      float wv=p.y*1.5+uFlow*(.38*sin(p.x*(1.2+.45*f)+t*(.55+.22*f)+f*2.1)+.14*sin(p.x*3.3-t*.8+f*1.3));',
+'      float b=.5+.5*sin(wv*(2.4+.5*f)+f*1.7);',
+'      acc=mix(acc,mix(uC0,uC1,f/3.),.42*smoothstep(.2,1.,b)*(.55+.15*f));',
+'      acc+=uHi*pow(b,14.)*.12;}',
+'    col=acc+uC2*.12;',
+'  }else if(k<5.5){',                                                             // CURTAINS — hanging ribbons of light, like northern lights
+'    vec3 acc=bs+uC2*.16;',
+'    for(int i=0;i<3;i++){float f=float(i);',
+'      float x=p.x+uFlow*(.45*sin(p.y*(1.1+.3*f)+t*(.4+.15*f)+f*2.3)+.2*sin(p.y*2.7-t*.6+f));',
+'      float xx=(x-(f-1.)*1.1)*(1.5+.4*f);',
+'      float r=exp(-xx*xx);',
+'      float fade=smoothstep(-1.2,.9,p.y)*(.6+.4*sin(p.y*2.+t*.5+f*2.));',
+'      vec3 c=f<.5?uC1:(f<1.5?uC0*1.5:uHi);',
+'      acc+=c*r*(.28+.4*fade);}',
+'    col=acc;',
+'  }else if(k<6.5){',                                                             // MARBLE — polished stone with glowing veins
+'    vec2 q=p*.8;vec2 w=vec2(fbm(q+t*.1),fbm(q+5.2-t*.08));float n=fbm(q+uFlow*2.4*w);',
+'    float vein=pow(1.-abs(2.*n-1.),6.);',
+'    col=bs+uC2*.5*n+uC0*.7*smoothstep(.3,.8,n)+uC1*.6*vein+uHi*.4*pow(vein,3.);',
+'  }else if(k<7.5){',                                                             // SMOKE — slow, soft billows
+'    vec2 q=p*.7;float a=fbm(q+vec2(t*.1,t*.06));float b=fbm(q*1.3+uFlow*vec2(a*1.8,-a*1.2)+t*.05);',
+'    col=bs+uC2*.8*b+uC0*.6*smoothstep(.3,.9,a*b*2.)+uC1*.4*pow(b,3.)*2.;',
+'  }else if(k<8.5){',                                                             // PRISM — diagonal bands that cycle through every theme colour
+'    vec2 q=warp(p*.8,t*.5);float f=q.x*.9+q.y*.6;',
+'    float ph=fract(f*.45+t*.05)*3.;',
+'    vec3 mm=ph<1.?mix(uC0,uC1,smoothstep(0.,1.,ph)):(ph<2.?mix(uC1,uC2,smoothstep(0.,1.,ph-1.)):mix(uC2,uC0,smoothstep(0.,1.,ph-2.)));',
+'    float edge=pow(.5+.5*sin(f*6.),12.);',
+'    col=bs+mm*.62+uHi*edge*.35;',
+'  }else if(k<9.5){',                                                             // RIPPLE — soft rings spreading from wandering points
+'    vec3 acc=bs+uC2*.25;',
+'    for(int i=0;i<3;i++){float f=float(i);',
+'      vec2 c=vec2((f-1.)*1.0+uFlow*.9*sin(t*.23+f*2.1),(f-1.)*.3+uFlow*.5*cos(t*.19+f*1.7));',
+'      float d=length(p-c);',
+'      float ring=pow(.5+.5*sin(d*(5.+f)-t*(1.2+.3*f)),3.);',
+'      acc+=mix(uC0,uC1,f/2.)*ring*exp(-d*.7)*.75;',
+'      acc+=uHi*pow(ring,6.)*exp(-d*.9)*.15;}',
+'    col=acc;',
+'  }else if(k<10.5){',                                                            // TIDE — huge, slow waves of colour
+'    float w=p.y*.8+uFlow*(.5*sin(p.x*.9+t*.4)+.3*sin(p.x*1.7-t*.55+1.3)+.15*sin(p.x*3.1+t*.8));',
+'    float g=smoothstep(-1.,1.,sin(w*1.6));float g2=smoothstep(-1.,1.,sin(w*1.1+2.));',
+'    col=bs+mix(uC0,uC1,g)*.6*g2+uC2*.4*(1.-g2)+uHi*.22*pow(g*g2,3.);',
+'  }else if(k<11.5){',                                                            // PLASMA — smooth interfering waves
+'    vec2 q=p*1.3;float v1=sin(q.x*1.7+t*.9);float v2=sin(q.y*1.9-t*.7+v1*uFlow);',
+'    float v3=sin((q.x+q.y)*1.2+t*.5+v2*uFlow*1.5);',
+'    float v4=sin(length(q-vec2(sin(t*.3),cos(t*.35))*uFlow*.8)*2.4-t*.6);',
+'    float s=(v1+v2+v3+v4)*.125+.5;',
+'    vec3 mm=s<.5?mix(uC2,uC0,s*2.):mix(uC0,uC1,(s-.5)*2.);',
+'    col=bs+mm*.7+uHi*pow(s,6.)*.4;',
+'  }else if(k<12.5){',                                                            // EMBERS — warm streaks rising from the bottom
+'    vec2 q=vec2(p.x*1.2+uFlow*.3*sin(p.y*1.5+t),p.y*.6-t*.35);',
+'    float n=fbm(vec2(q.x*2.2,q.y*.9));float n2=fbm(vec2(q.x*4.,q.y*1.6)+n*2.);',
+'    float h=smoothstep(.6,-.9,p.y);',
+'    col=bs+uC2*.3*h+uC0*.7*smoothstep(.3,.8,n)*(.45+.55*h)+uC1*.85*pow(n2,3.)*2.*h+uHi*.25*pow(n2,6.)*4.*h;',
+'  }else if(k<13.5){',                                                            // VEIL — layers of sheer fabric hanging in folds
+'    vec3 acc=bs+uC2*.15;',
+'    for(int i=0;i<3;i++){float f=float(i);',
+'      float xx=p.x*1.2*(1.+.35*f)+uFlow*(.6*sin(p.y*.9+t*(.35+.1*f)+f*2.)+.25*sin(p.y*2.3-t*.5+f));',
+'      float fold=pow(.5+.5*sin(xx*(2.2+f)+f*1.9),2.);',
+'      acc=mix(acc,mix(uC0,uC1,f/2.),.4*fold*(.6+.4*smoothstep(-.6,.9,p.y)));',
+'      acc+=uHi*pow(fold,10.)*.14;}',
+'    col=acc;',
+'  }else if(k<14.5){',                                                            // MESH — five colour points that wander; everything between blends
+'    vec3 num=vec3(0.);float den=0.;',
+'    for(int i=0;i<5;i++){float f=float(i);',
+'      vec2 c=vec2(sin(f*2.4+1.)*1.3+uFlow*.45*sin(t*(.35+.11*f)+f*1.7),cos(f*1.9+.5)*.7+uFlow*.35*cos(t*(.3+.09*f)+f*2.3));',
+'      vec3 pc=f<.5?uC0:(f<1.5?uC1:(f<2.5?uC2:(f<3.5?mix(uC0,uHi,.25):uHi*.7)));',
+'      float w=1./(pow(length(p-c),2.4)+.05);num+=pc*w;den+=w;}',
+'    col=bs+(num/den)*.6;',
+'  }else{',                                                                       // SWIRL — slow vortex with spiral arms
+'    float r=length(p);',
+'    float ang=atan(p.y,p.x)+r*(1.2+.6*uFlow*sin(t*.2))-t*.25;',
+'    float arms=.5+.5*sin(ang*3.);',
+'    col=bs+uC2*.4*exp(-r*.5)+uC0*.7*arms*exp(-r*.35)+uC1*.55*pow(arms,6.)*exp(-r*.6)+uHi*.28*exp(-r*r*1.2);',
+'  }',
+'  return col;',
 '}',
-'col*=.78+.22*(1.-length(v-.5));',
-'gl_FragColor=vec4(clamp(col,0.,1.),1.);}'
+'void main(){',
+'  vec2 px=vec2(v.x*uRes.x,(1.-v.y)*uRes.y);',
+'  vec2 dir=vec2(.342,.940);',                                                    // same 160deg base gradient the page uses
+'  float len=abs(uRes.x*dir.x)+abs(uRes.y*dir.y);',
+'  float g=clamp(dot(px-uRes*.5,dir)/len+.5,0.,1.);',
+'  vec3 bs=g<.45?mix(uB0,uB1,g/.45):mix(uB1,uB2,(g-.45)/.55);',
+'  vec3 sc;',
+'  sc=sty(MODE,bs);',
+'  sc=pow(max(sc,vec3(0.)),vec3(uCon))*uBright;',
+'  vec3 col=mix(bs,sc,uStr);',
+'  col*=1.-uVig*.22*length(v-.5);',
+'  col+=(hash(gl_FragCoord.xy)-.5)*(uGrain*.07+.008);',
+'  gl_FragColor=vec4(clamp(col,0.,1.),1.);',
+'}'
 ].join('\n');
-let bgGL = null, bgGLFail = false, bgGlMode = 0;
-function bgHexV(hex){ const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
-function bgGLInit(){
-  if (bgGL || bgGLFail) return bgGL;
-  const cv = document.getElementById('bg-gl'); let gl = null;
-  try { gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch(e){}
-  if (!gl){ bgGLFail = true; return null; }
-  function sh(type, src){ const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
-  const vs = sh(gl.VERTEX_SHADER, BG_VERT), fs = sh(gl.FRAGMENT_SHADER, BG_FRAG);
-  const pr = gl.createProgram();
-  if (!vs || !fs){ bgGLFail = true; return null; }
-  gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)){ bgGLFail = true; return null; }
-  gl.useProgram(pr);
+function bgFragSrc(code){ return BG_FRAG.replace('/*MODE*/', 'const float MODE=' + code.toFixed(1) + ';'); }
+
+function bgMakeGL(cv, preserve){
+  let gl = null;
+  try { gl = cv.getContext('webgl', { alpha:false, antialias:false, powerPreference:'low-power', preserveDrawingBuffer: !!preserve }); } catch(e){}
+  if (!gl) return null;
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const al = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-  const loc = {}; ['uRes','uT','uShift','uMode','uC0','uC1','uC2','uHi','uBase'].forEach(function(n){ loc[n] = gl.getUniformLocation(pr, n); });
-  bgGL = { gl: gl, cv: cv, loc: loc };
-  return bgGL;
-}
-function bgGLColors(th){
-  const g = bgGL; if (!g) return;
-  g.gl.uniform3fv(g.loc.uC0, bgHexV(th.c[0])); g.gl.uniform3fv(g.loc.uC1, bgHexV(th.c[1])); g.gl.uniform3fv(g.loc.uC2, bgHexV(th.c[2]));
-  g.gl.uniform3fv(g.loc.uHi, bgHexV(th.acc[2])); g.gl.uniform3fv(g.loc.uBase, bgHexV(th.base[1]));
-}
-function bgDrawGL(){
-  const g = bgGL; if (!g) return;
-  const sc = 0.5, w = Math.max(320, Math.round(window.innerWidth * sc)), h = Math.max(180, Math.round(window.innerHeight * sc));
-  if (g.cv.width !== w || g.cv.height !== h){ g.cv.width = w; g.cv.height = h; }
-  g.gl.viewport(0, 0, w, h);
-  g.gl.uniform2f(g.loc.uRes, w, h); g.gl.uniform1f(g.loc.uT, bgPhase * 0.5);
-  g.gl.uniform1f(g.loc.uShift, bgPos / window.innerWidth); g.gl.uniform1f(g.loc.uMode, bgGlMode);
-  g.gl.drawArrays(g.gl.TRIANGLE_STRIP, 0, 4);
-}
-function bgBuild(){
-  if (!bgEl){
-    bgEl = document.createElement('div'); bgEl.id = 'bg-fx';
-    bgEl.innerHTML = '<canvas id="bg-gl"></canvas><div id="bg-blobs"></div>';
-    document.body.insertBefore(bgEl, document.body.firstChild);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const progs = {};
+  const NAMES = ['uRes','uT','uShift','uFlow','uScale','uCon','uBright','uVig','uGrain','uStr','uC0','uC1','uC2','uHi','uB0','uB1','uB2'];
+  function sh(type, src){
+    const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)){ console.warn('[bg] shader error:', gl.getShaderInfoLog(o)); return null; }
+    return o;
   }
-  const cvEl = document.getElementById('bg-gl'), holder = document.getElementById('bg-blobs');
-  holder.innerHTML = ''; bgBlobs = [];
-  const th = bgTheme(); let lay = BG_LAYOUTS[settings.bg.layout] || BG_LAYOUTS.aurora;
-  bgGlMode = 0;
-  if (lay.gl){ if (bgGLInit()){ bgGlMode = lay.gl; bgGLColors(th); } else lay = BG_LAYOUTS.aurora; }   // no WebGL: fall back to the soft glow
-  cvEl.style.display = bgGlMode ? 'block' : 'none';
-  bgEl.style.opacity = (settings.bg.opacity / 100).toFixed(2);
-  const root = document.documentElement.style;
-  root.setProperty('--bg-0', th.base[0]); root.setProperty('--bg-1', th.base[1]); root.setProperty('--bg-2', th.base[2]);
-  lay.blobs.forEach(function(b){
-    const d = document.createElement('div'); d.className = 'bg-blob';
-    d.style.background = 'radial-gradient(closest-side, ' + bgRgba(th.c[b.col], b.al) + ' 0%, ' + bgRgba(th.c[b.col], b.al * 0.45) + ' 45%, ' + bgRgba(th.c[b.col], 0) + ' 100%)';
-    holder.appendChild(d); bgBlobs.push({ el: d, b: b });
-  });
-  bgRender();
+  function build(code){
+    const vs = sh(gl.VERTEX_SHADER, BG_VERT), fs = sh(gl.FRAGMENT_SHADER, bgFragSrc(code));
+    if (!vs || !fs) return null;
+    const pr = gl.createProgram();
+    gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    const loc = {}; NAMES.forEach(function(n){ loc[n] = gl.getUniformLocation(pr, n); });
+    return { pr:pr, loc:loc };
+  }
+  return { gl:gl, cv:cv, use:function(code){
+    if (!(code in progs)) progs[code] = build(code);
+    const p = progs[code]; if (!p) return null;
+    gl.useProgram(p.pr); return p.loc;
+  } };
 }
+function bgSetU(g, P){
+  const gl = g.gl, L = g.use(P.code);
+  if (!L) return;
+  if (g.cv.width !== P.w || g.cv.height !== P.h){ g.cv.width = P.w; g.cv.height = P.h; }
+  gl.viewport(0, 0, P.w, P.h);
+  gl.uniform2f(L.uRes, P.w, P.h);
+  gl.uniform1f(L.uT, P.t); gl.uniform1f(L.uShift, P.shift);
+  gl.uniform1f(L.uFlow, P.flow); gl.uniform1f(L.uScale, P.scale); gl.uniform1f(L.uCon, P.con);
+  gl.uniform1f(L.uBright, P.bright); gl.uniform1f(L.uVig, P.vig); gl.uniform1f(L.uGrain, P.grain); gl.uniform1f(L.uStr, P.str);
+  gl.uniform3fv(L.uC0, P.cols.c0); gl.uniform3fv(L.uC1, P.cols.c1); gl.uniform3fv(L.uC2, P.cols.c2); gl.uniform3fv(L.uHi, P.cols.hi);
+  gl.uniform3fv(L.uB0, P.cols.b0); gl.uniform3fv(L.uB1, P.cols.b1); gl.uniform3fv(L.uB2, P.cols.b2);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function bgQualityScale(){ const q = settings.bg.quality; return q === 'low' ? 0.3 : (q === 'high' ? 0.75 : 0.5); }
 function bgRender(){
-  if (!bgEl) return;
-  if (bgGlMode){ bgDrawGL(); return; }
-  const W = window.innerWidth, H = window.innerHeight, M = Math.max(W, H);
-  bgBlobs.forEach(function(o){
-    const b = o.b, T = bgPhase;
-    const w = b.s * M, h = w * b.a;
-    const cx = (b.x + b.ax * Math.sin(b.wx * T + b.ph)) * W + bgPos * b.d;
-    const cy = (b.y + b.ay * Math.cos(b.wy * T + b.ph)) * H;
-    const sc = 1 + b.sb * Math.sin(0.9 * T + b.ph);
-    o.el.style.width = w + 'px'; o.el.style.height = h + 'px';
-    o.el.style.transform = 'translate3d(' + (cx - w / 2).toFixed(1) + 'px,' + (cy - h / 2).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+  if (!bgEl || !bgGL) return;
+  const sc = bgQualityScale(), b = settings.bg;
+  bgSetU(bgGL, {
+    w: Math.max(240, Math.round(window.innerWidth * sc)), h: Math.max(135, Math.round(window.innerHeight * sc)),
+    code: bgMode, t: bgPhase, shift: bgPos / Math.max(1, window.innerWidth),
+    flow: bgFlowFactor(), scale: Math.pow(2, (b.scale - 50) / 50), con: 1 + (b.contrast - 50) / 50 * 0.45,
+    bright: Math.pow(2, (b.bright - 50) / 50), vig: b.vig / 50, grain: b.grain / 100, str: b.opacity / 100, cols: bgCur
   });
+}
+function bgEnsureEl(){
+  if (bgEl) return;
+  bgEl = document.createElement('div'); bgEl.id = 'bg-fx';
+  bgEl.innerHTML = '<canvas id="bg-gl"></canvas><canvas id="bg-ov"></canvas>';
+  document.body.insertBefore(bgEl, document.body.firstChild);
+  const cv = document.getElementById('bg-gl');
+  bgGL = bgMakeGL(cv, false);
+  if (!bgGL){ bgGLFail = true; cv.style.display = 'none'; }
+}
+function bgFallbackPaint(){
+  // No WebGL: a still, soft three-colour glow so the theme still shows
+  if (!bgEl || !bgGLFail) return;
+  const th = bgTheme(), a = settings.bg.opacity / 100;
+  bgEl.style.background =
+    'radial-gradient(ellipse 80% 70% at 15% 0%,' + bgRgba(th.c[0], 0.6 * a) + ',transparent 70%),' +
+    'radial-gradient(ellipse 60% 60% at 92% 12%,' + bgRgba(th.c[1], 0.3 * a) + ',transparent 70%),' +
+    'radial-gradient(ellipse 70% 60% at 55% 100%,' + bgRgba(th.c[2], 0.42 * a) + ',transparent 70%),' +
+    'linear-gradient(160deg,' + th.base[0] + ',' + th.base[1] + ' 45%,' + th.base[2] + ')';
+}
+// cross-fade to a new style: freeze the picture that's on screen into an overlay, switch, and fade the overlay away
+function bgSwitchStyle(code){
+  const ov = document.getElementById('bg-ov'), cv = bgGL && bgGL.cv;
+  if (!ov || !cv || bgReduce){ bgMode = code; return; }
+  try {
+    bgRender();                                   // make sure the buffer holds the current frame
+    ov.width = cv.width; ov.height = cv.height;
+    ov.getContext('2d').drawImage(cv, 0, 0);
+    ov.style.transition = 'none'; ov.style.opacity = '1';
+    void ov.offsetWidth;
+    ov.style.transition = 'opacity 1.2s ease'; ov.style.opacity = '0';
+  } catch(e){}
+  bgMode = code;
 }
 function bgShiftTarget(){
   // pages are centred around the middle so the glow never drifts too far off-screen
   const step = window.innerWidth * 0.10 * (settings.bg.shift / 50);
   return -(bgPage - 1.5) * step;
 }
+let bgLastDraw = 0;
 function bgFrame(ts){
   bgRaf = 0;
-  const dt = Math.min(0.05, bgLast ? (ts - bgLast) / 1000 : 0.016); bgLast = ts;
-  bgPhase += dt * bgSpeedFactor();
+  const fps = settings.bg.fps === 30 ? 30 : 60;
+  if (bgLastDraw && ts - bgLastDraw < 1000 / fps - 4){ bgRaf = requestAnimationFrame(bgFrame); return; }
+  const dt = Math.min(0.05, bgLast ? (ts - bgLast) / 1000 : 0.016); bgLast = ts; bgLastDraw = ts;
+  const animating = bgAnimating();
+  if (animating) bgPhase += dt * bgSpeedFactor() * bgFlowFactor();
+  // colours glide to the chosen theme instead of snapping
+  let moving = false;
+  if (bgCur && bgTgt){
+    const k = 1 - Math.exp(-dt * 4.2);
+    Object.keys(bgTgt).forEach(function(n){
+      for (let i = 0; i < 3; i++){
+        const d = bgTgt[n][i] - bgCur[n][i];
+        if (Math.abs(d) > 0.0015){ bgCur[n][i] += d * k; moving = true; } else bgCur[n][i] = bgTgt[n][i];
+      }
+    });
+  }
   // slightly under-damped spring: the glow glides to its new spot with a soft overshoot
-  const k = 60, c = 11;
-  bgVel += (-k * (bgPos - bgTarget) - c * bgVel) * dt;
+  const kk = 60, c = 11;
+  bgVel += (-kk * (bgPos - bgTarget) - c * bgVel) * dt;
   bgPos += bgVel * dt;
+  const springing = Math.abs(bgPos - bgTarget) > 0.3 || Math.abs(bgVel) > 0.3;
+  if (!springing && Math.abs(bgPos - bgTarget) > 0){ bgPos = bgTarget; bgVel = 0; }
   bgRender();
-  if (bgSpeedFactor() > 0 || Math.abs(bgPos - bgTarget) > 0.3 || Math.abs(bgVel) > 0.3) bgRaf = requestAnimationFrame(bgFrame);
-  else { bgPos = bgTarget; bgVel = 0; bgLast = 0; bgRender(); }
+  if (animating || moving || springing) bgRaf = requestAnimationFrame(bgFrame);
+  else { bgLast = 0; bgLastDraw = 0; }
 }
-function bgKick(){ if (!bgRaf){ bgLast = 0; bgRaf = requestAnimationFrame(bgFrame); } }
+function bgKick(){ if (!bgRaf && !document.hidden){ bgLast = 0; bgRaf = requestAnimationFrame(bgFrame); } }
 function bgSetPage(i){
   if (i === bgPage && bgInited) return;
   bgPage = i; bgTarget = bgReduce ? 0 : bgShiftTarget();
   if (!bgInited){ bgInited = true; bgPos = bgTarget; bgVel = 0; bgRender(); return; }
   bgKick();
 }
-function bgApply(){
-  settings.bg.speed = clamp(Math.round(Number(settings.bg.speed)), 0, 100);
-  settings.bg.shift = clamp(Math.round(Number(settings.bg.shift)), 0, 100);
-  if (!BG_LAYOUTS[settings.bg.layout]) settings.bg.layout = 'aurora';
-  if (typeof settings.bg.opacity !== 'number') settings.bg.opacity = 100;
-  settings.bg.opacity = clamp(Math.round(settings.bg.opacity), 0, 100);
+function bgClean(){
+  const b = settings.bg;
+  if (!BG_THEMES.some(function(t){ return t.id === b.theme; })) b.theme = 'crimson';
+  if (!BG_STYLES.some(function(s){ return s.id === b.layout; })) b.layout = 'aurora';
+  BG_SLIDERS.forEach(function(g){ g.items.forEach(function(it){
+    let v = Number(b[it.k]); if (!isFinite(v)) v = (it.k === 'hue' ? 0 : BG_DEFAULTS[it.k]);
+    b[it.k] = clamp(Math.round(v), it.min, it.max);
+  }); });
+  if (['low','med','high'].indexOf(b.quality) < 0) b.quality = 'med';
+  b.fps = b.fps === 30 ? 30 : 60;
+}
+// snap = true on first load / restore (no animation); otherwise the theme and style glide
+function bgApply(snap){
+  bgClean(); bgEnsureEl();
+  const th = bgTheme(), b = settings.bg;
+  bgTgt = bgTargetColors(th);
+  if (!bgCur || snap) bgCur = bgCloneCols(bgTgt);
+  const code = bgStyleOf(b.layout).code;
+  if (snap || !bgInited || !bgGL){ bgMode = code; }
+  else if (code !== bgMode){ bgSwitchStyle(code); }
+  const root = document.documentElement.style;
+  root.setProperty('--bg-0', th.base[0]); root.setProperty('--bg-1', th.base[1]); root.setProperty('--bg-2', th.base[2]);
   bgTarget = bgReduce ? 0 : bgShiftTarget();
-  bgBuild(); bgKick();
+  bgFallbackPaint();
+  bgRender(); bgKick();
 }
 function bgInit(){
   const act = CV_ORDER.indexOf(getActiveTab());
-  if (act >= 0){ bgPage = act; bgTarget = bgReduce ? 0 : bgShiftTarget(); bgPos = bgTarget; }
-  bgInited = true; bgBuild(); bgKick();
+  if (act >= 0){ bgPage = act; }
+  bgInited = true; bgApply(true);
+  bgPos = bgTarget; bgVel = 0; bgRender();
   window.addEventListener('resize', function(){ bgTarget = bgReduce ? 0 : bgShiftTarget(); bgRender(); bgKick(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) bgKick(); });
 }
 window.__bgPage = bgSetPage;
+
+/* ---------- style thumbnails: each tile is the real shader, drawn once at tiny size, a couple per frame ---------- */
+let bgThumbGL = null, bgThumbFail = false, bgThumbQueue = [], bgThumbBusy = false;
+const bgThumbCache = {};
+function bgThumbKey(style, th){ return th.id + '|' + (settings.bg.hue || 0) + '|' + style.id; }
+function bgThumbDraw(style, th){
+  const key = bgThumbKey(style, th);
+  if (bgThumbCache[key]) return bgThumbCache[key];
+  if (bgThumbFail) return null;
+  if (!bgThumbGL){
+    const cv = document.createElement('canvas'); cv.width = 176; cv.height = 100;
+    bgThumbGL = bgMakeGL(cv, true);
+    if (!bgThumbGL){ bgThumbFail = true; return null; }
+  }
+  bgSetU(bgThumbGL, { code:style.code, w:176, h:100, t:style.t || 0, shift:0, flow:1, scale:1, con:1, bright:1, vig:1, grain:0, str:1, cols:bgTargetColors(th) });
+  const url = bgThumbGL.cv.toDataURL('image/jpeg', 0.78);
+  bgThumbCache[key] = url;
+  return url;
+}
+function bgThumbPump(){
+  if (bgThumbBusy) return;
+  bgThumbBusy = true;
+  (function step(){
+    let n = 0;
+    while (bgThumbQueue.length && n < 2){
+      const job = bgThumbQueue.shift(); n++;
+      if (!job.node.isConnected) continue;
+      const url = bgThumbDraw(job.style, job.th);
+      if (url) job.node.style.backgroundImage = 'url(' + url + ')';
+    }
+    if (bgThumbQueue.length) requestAnimationFrame(step); else bgThumbBusy = false;
+  })();
+}
+
+function bgMatchesLook(look){
+  return Object.keys(look.vals).every(function(k){ return settings.bg[k] === look.vals[k]; });
+}
 function renderBgSettings(){
   const grid = document.getElementById('bg-theme-grid'); if (!grid) return;
+  const th = bgTheme();
+
+  // ---- looks (quick motion presets) + reset
+  const looks = document.getElementById('bg-looks'); looks.innerHTML = '';
+  BG_LOOKS.forEach(function(l){
+    looks.appendChild(el('button', {
+      class: 'bg-chip' + (bgMatchesLook(l) ? ' on' : ''), text: l.name, title: l.tip,
+      onClick: function(){ Object.assign(settings.bg, l.vals); bgApply(); saveSettings(); renderBgSettings(); }
+    }));
+  });
+  looks.appendChild(el('button', {
+    class: 'bg-chip ghost', text: '↺ Reset all', title: 'Put every background slider back to its default',
+    onClick: function(){ Object.assign(settings.bg, BG_DEFAULTS); bgApply(); saveSettings(); renderBgSettings(); }
+  }));
+
+  // ---- theme tiles
   grid.innerHTML = '';
   BG_THEMES.forEach(function(t){
     const prev = el('div', { class: 'bg-theme-prev', style:
@@ -4336,31 +4941,73 @@ function renderBgSettings(){
       class: 'bg-theme' + (settings.bg.theme === t.id ? ' on' : ''), title: t.name,
       onClick: function(){
         settings.bg.theme = t.id; applyAccent(t.acc[0], t.acc[1], t.acc[2]);
-        bgApply(); saveSettings(); renderSettingsModal();
+        bgApply(); saveSettings(); renderBgSettings();      // gradient + accent glide to the new theme
       }
     }, [prev, el('div', { class: 'bg-theme-name' }, [el('span', { text: t.name }), el('span', { class: 'bg-theme-radio' })])]));
   });
-  const rowGlow = document.getElementById('bg-layout-row'), rowFlow = document.getElementById('bg-flow-row');
-  rowGlow.innerHTML = ''; rowFlow.innerHTML = '';
-  Object.keys(BG_LAYOUTS).forEach(function(id){
-    (BG_LAYOUTS[id].gl ? rowFlow : rowGlow).appendChild(el('button', {
-      class: 'light-style-btn' + (settings.bg.layout === id ? ' active' : ''), text: BG_LAYOUTS[id].name,
-      onClick: function(){ settings.bg.layout = id; bgApply(); saveSettings(); renderBgSettings(); }
+
+  // ---- style gallery
+  const tabs = document.getElementById('bg-cat-tabs'); tabs.innerHTML = '';
+  [['all','All'],['glow','Soft glow'],['flow','Flowing']].forEach(function(c){
+    const n = BG_STYLES.filter(function(s){ return c[0] === 'all' || s.cat === c[0]; }).length;
+    tabs.appendChild(el('button', {
+      class: 'bg-cat' + (bgCat === c[0] ? ' on' : ''), text: c[1] + ' · ' + n,
+      onClick: function(){ bgCat = c[0]; renderBgSettings(); }
     }));
   });
-  const op = document.getElementById('bg-opacity'), opo = document.getElementById('bg-opacity-out');
-  const sp = document.getElementById('bg-speed'), spo = document.getElementById('bg-speed-out');
-  const sh = document.getElementById('bg-shift'), sho = document.getElementById('bg-shift-out');
-  op.value = settings.bg.opacity; sp.value = settings.bg.speed; sh.value = settings.bg.shift;
-  opo.textContent = settings.bg.opacity + '%';
-  spo.textContent = settings.bg.speed === 0 ? 'Off' : settings.bg.speed + '%';
-  sho.textContent = settings.bg.shift === 0 ? 'Off' : settings.bg.shift + '%';
-  op.oninput = function(){ settings.bg.opacity = +op.value; opo.textContent = settings.bg.opacity + '%'; if (bgEl) bgEl.style.opacity = (settings.bg.opacity / 100).toFixed(2); };
-  op.onchange = function(){ saveSettings(); };
-  sp.oninput = function(){ settings.bg.speed = +sp.value; spo.textContent = settings.bg.speed === 0 ? 'Off' : settings.bg.speed + '%'; bgKick(); };
-  sp.onchange = function(){ saveSettings(); };
-  sh.oninput = function(){ settings.bg.shift = +sh.value; sho.textContent = settings.bg.shift === 0 ? 'Off' : settings.bg.shift + '%'; bgTarget = bgReduce ? 0 : bgShiftTarget(); bgKick(); };
-  sh.onchange = function(){ saveSettings(); };
+  const sg = document.getElementById('bg-style-grid'); sg.innerHTML = '';
+  BG_STYLES.filter(function(s){ return bgCat === 'all' || s.cat === bgCat; }).forEach(function(s){
+    const thumb = el('div', { class: 'bg-style-thumb' });
+    thumb.style.background = 'linear-gradient(135deg,' + th.c[0] + ',' + th.c[1] + ')';
+    const cached = bgThumbCache[bgThumbKey(s, th)];
+    if (cached){ thumb.style.backgroundImage = 'url(' + cached + ')'; thumb.style.backgroundSize = 'cover'; }
+    else if (!bgThumbFail) bgThumbQueue.push({ style: s, th: th, node: thumb });
+    sg.appendChild(el('button', {
+      class: 'bg-style' + (settings.bg.layout === s.id ? ' on' : ''), title: s.name + (s.cat === 'flow' ? ' (flowing)' : ' (soft glow)'),
+      onClick: function(){ settings.bg.layout = s.id; bgApply(); saveSettings(); renderBgSettings(); }
+    }, [thumb, el('div', { class: 'bg-style-name' }, [el('span', { text: s.name }), el('em', { text: s.cat === 'flow' ? 'flow' : 'glow' })])]));
+  });
+
+  bgThumbPump();
+
+  // ---- sliders, grouped
+  const wrap = document.getElementById('bg-sliders'); wrap.innerHTML = '';
+  BG_SLIDERS.forEach(function(g){
+    const card = el('div', { class: 'bg-ctl-card' }, [el('div', { class: 'bg-ctl-title', text: g.grp })]);
+    g.items.forEach(function(it){
+      const def = it.k === 'hue' ? 0 : BG_DEFAULTS[it.k];
+      const out = el('output', { text: it.fmt(settings.bg[it.k]) });
+      const rng = el('input', { type: 'range', min: String(it.min), max: String(it.max), step: '1' });
+      rng.value = settings.bg[it.k];
+      const rst = el('button', { class: 'bg-rst', text: '↺', title: 'Reset to ' + it.fmt(def) });
+      function sync(){ rst.classList.toggle('dim', settings.bg[it.k] === def); out.textContent = it.fmt(settings.bg[it.k]); }
+      rng.oninput = function(){ settings.bg[it.k] = +rng.value; sync(); bgClean(); bgKick(); };
+      rng.onchange = function(){ saveSettings(); if (it.k === 'hue'){ bgApply(); renderBgSettings(); } renderBgLooksOnly(); };
+      rst.onclick = function(){ settings.bg[it.k] = def; rng.value = def; sync(); if (it.k === 'hue') bgApply(); bgKick(); saveSettings(); renderBgLooksOnly(); };
+      sync();
+      card.appendChild(el('div', { class: 'bg-slider-row', title: it.tip }, [el('label', { text: it.label }), rng, out, rst]));
+    });
+    if (g.grp === 'Motion') card.appendChild(el('div', { class: 'settings-note', text: 'Flow amount calms the movement without removing the gradient — set it to 0 for a still, fully-coloured background.' }));
+    wrap.appendChild(card);
+  });
+
+  // ---- performance
+  const perf = document.getElementById('bg-perf'); perf.innerHTML = '';
+  function seg(label, opts, get, set){
+    const row = el('div', { class: 'bg-perf-row' }, [el('span', { class: 'bg-perf-label', text: label })]);
+    const track = el('div', { class: 'bg-seg' });
+    opts.forEach(function(o){
+      track.appendChild(el('button', { class: 'bg-seg-btn' + (get() === o[0] ? ' on' : ''), text: o[1], onClick: function(){ set(o[0]); saveSettings(); renderBgSettings(); } }));
+    });
+    row.appendChild(track); return row;
+  }
+  perf.appendChild(seg('Detail', [['low','Low'],['med','Medium'],['high','High']], function(){ return settings.bg.quality; }, function(v){ settings.bg.quality = v; bgKick(); }));
+  perf.appendChild(seg('Frame rate', [[30,'30 fps'],[60,'60 fps']], function(){ return settings.bg.fps; }, function(v){ settings.bg.fps = v; bgKick(); }));
+  perf.appendChild(el('div', { class: 'settings-note', text: 'Running on an older tablet or sharing the laptop with a lot of audio? Low detail + 30 fps keeps the background light.' }));
+}
+function renderBgLooksOnly(){
+  const looks = document.getElementById('bg-looks'); if (!looks) return;
+  Array.prototype.forEach.call(looks.children, function(b, i){ if (BG_LOOKS[i]) b.classList.toggle('on', bgMatchesLook(BG_LOOKS[i])); });
 }
 
 const ACCENT_PRESETS = [
@@ -4647,6 +5294,7 @@ function renderSPTransitionSection(){
   const duckAmountInput = document.getElementById('sp-duck-amount');
   duckAmountInput.value = tcfg.duckAmount;
   duckAmountInput.oninput = function(){ tcfg.duckAmount = clamp(Number(duckAmountInput.value) || 40, 5, 95); saveSettings(); };
+  renderSPOctaveSection();
 }
 
 document.getElementById('accent-custom-picker').addEventListener('input', function(e){
@@ -5971,18 +6619,33 @@ function restoreSettings(){
       if (s.accent) applyAccent(s.accent, s.accentDeep || darken(s.accent, 70), s.accentGlow || lighten(s.accent, 30));
       if (s.flash) applyFlash(s.flash);
       if (s.lightStyle) applyLightStyle(s.lightStyle);
-      if (s.bg && typeof s.bg === 'object'){ Object.assign(settings.bg, s.bg); bgApply(); }
+      if (s.bg && typeof s.bg === 'object'){ Object.assign(settings.bg, s.bg); bgApply(true); }
       if (s.audioBalance) settings.audioBalance = Object.assign({ soundpad:false, Soundboard:false, loop:false }, s.audioBalance);
       if (s.spTransition){
         Object.assign(settings.spTransition, s.spTransition);
         settings.spTransition.stopFade = clamp(settings.spTransition.stopFade || 10, 1, 20);
       }
-      if (typeof s.spOctave === 'number') settings.spOctave = clamp(Math.round(s.spOctave), -2, 2);
+      if (typeof s.spOctave === 'number') settings.spOctave = clamp(Math.round(s.spOctave), SP_OCT_MIN, SP_OCT_MAX);
+      if (s.spOctFx && typeof s.spOctFx === 'object'){
+        Object.assign(settings.spOctFx, s.spOctFx);
+        settings.spOctFx.fade = clamp(Number(settings.spOctFx.fade) || 1.2, 0.2, 15);
+        if (['crossfade','cut'].indexOf(settings.spOctFx.mode) < 0) settings.spOctFx.mode = 'crossfade';
+      }
+      if (s.spOctSeq && typeof s.spOctSeq === 'object'){
+        const q = s.spOctSeq, d = settings.spOctSeq;
+        ['on','loop','xfade','restartOnKey'].forEach(function(k){ if (typeof q[k] === 'boolean') d[k] = q[k]; });
+        if (isFinite(q.fade)) d.fade = clamp(Number(q.fade), 0.2, 15);
+        if (Array.isArray(q.steps)) q.steps.slice(0, SEQ_SLOTS).forEach(function(st, i){
+          if (!st || typeof st !== 'object') return;
+          d.steps[i].on = !!st.on; d.steps[i].oct = clamp(Math.round(Number(st.oct) || 0), SP_OCT_MIN, SP_OCT_MAX); d.steps[i].sec = clamp(Math.round(Number(st.sec) || 0), 0, 3600);
+        });
+      }
+      if (['compact','auto','large'].indexOf(s.spPadSize) >= 0) settings.spPadSize = s.spPadSize;
       if (s.sbKeys && typeof s.sbKeys === 'object'){
         if (['always','toggle','hold'].indexOf(s.sbKeys.arming) !== -1) settings.sbKeys.arming = s.sbKeys.arming;
         if (typeof s.sbKeys.trigger === 'string' && s.sbKeys.trigger) settings.sbKeys.trigger = s.sbKeys.trigger;
       }
-      sbApplyArming(); renderSPOctave(); sbUpdateIndicators();
+      sbApplyArming(); applySPPadSize(); renderSPOctave(); renderSPOctaveSection(); sbUpdateIndicators();
       if (Array.isArray(s.padShortcuts) && s.padShortcuts.length === DRUM_PAD_COUNT) padShortcuts = s.padShortcuts.slice();
       if (s.queueTransition){
         ['loop'].forEach(function(k){
@@ -7429,6 +8092,19 @@ document.getElementById('multiview-btn').addEventListener('click',function(){ se
 ============================================================ */
 renderSoundPadsUI();
 bgInit();
+(function(){
+  let seen = false;
+  try { seen = !!localStorage.getItem('we-welcomed'); } catch(e){}
+  if (seen) return;
+  const iv = setInterval(function(){
+    const pw = document.getElementById('password-screen'), intro = document.getElementById('intro-screen');
+    if (pw && pw.classList.contains('hide') && intro && !intro.classList.contains('show')){
+      clearInterval(iv);
+      try { localStorage.setItem('we-welcomed', '1'); } catch(e){}
+      setTimeout(function(){ const m = document.getElementById('about-modal'); if (m) m.classList.add('show'); }, 900);
+    }
+  }, 500);
+})();
 renderSoundboardUI();
 sbApplyArming();
 sbUpdateIndicators();
